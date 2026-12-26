@@ -1,4 +1,4 @@
-﻿// SPDX-FileCopyrightText: 2026 ai翻译输入法 contributors
+﻿// SPDX-FileCopyrightText: 2026 AI翻译输入法 contributors
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.yijian.aitranslate
 

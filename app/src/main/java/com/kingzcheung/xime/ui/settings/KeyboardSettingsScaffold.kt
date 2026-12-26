@@ -247,7 +247,7 @@ internal fun KeyboardSettingsScaffold(
                         }
                         autoShow = true
                     },
-                ) { Text(if (selected) "显示键盘" else if (enabled) "选择 ai翻译输入法" else "启用 ai翻译输入法") }
+                ) { Text(if (selected) "显示键盘" else if (enabled) "选择 AI翻译输入法" else "启用 AI翻译输入法") }
               }
             }
         }

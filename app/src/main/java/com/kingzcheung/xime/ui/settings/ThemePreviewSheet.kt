@@ -461,7 +461,7 @@ private fun CandidateBarPreview(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             PreviewCandidate(
-                text = "ai翻译输入法",
+                text = "AI翻译输入法",
                 isSelected = true,
                 accent = accent,
                 textColor = textColor,

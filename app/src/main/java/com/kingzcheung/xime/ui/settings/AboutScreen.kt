@@ -217,7 +217,7 @@ fun AboutContent(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
-                            text = "ai翻译输入法",
+                            text = "AI翻译输入法",
                             fontSize = 28.sp,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.primary
@@ -584,7 +584,7 @@ fun PrivacyPolicyContent(
                             .padding(16.dp)
                     ) {
                         Text(
-                            text = "ai翻译输入法 隐私策略",
+                            text = "AI翻译输入法 隐私策略",
                             fontSize = 18.sp,
                             fontWeight = FontWeight.Bold
                         )
@@ -622,7 +622,7 @@ fun PrivacyPolicyContent(
 
                         PrivacySection(
                             title = "开源可审计",
-                            content = "ai翻译输入法是 CyIME 的 GPLv3 修改版，完整源代码随安装包提供，并保留上游 CyIME/Xime 的源代码、许可证和第三方声明；任何人均可核验上述本地存储与网络传输行为。"
+                            content = "AI翻译输入法是 CyIME 的 GPLv3 修改版，完整源代码随安装包提供，并保留上游 CyIME/Xime 的源代码、许可证和第三方声明；任何人均可核验上述本地存储与网络传输行为。"
                         )
 
                         Spacer(modifier = Modifier.height(16.dp))

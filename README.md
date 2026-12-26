@@ -1,4 +1,4 @@
-# ai翻译输入法（Android）
+# AI翻译输入法（Android）
 
 > 这是基于 [CyIME](https://github.com/Cyletix/CyIME) 的 **GPL-3.0 修改版**。
 > **作者：必胜**
@@ -6,11 +6,10 @@
 > 本应用使用新的包名 `com.yijian.aitranslate`、新的签名密钥和新的版本号，
 > **不会覆盖旧版，也不会覆盖官方 CyIME**。
 >
-> **当前交付：1.4.6 精简版（versionCode 11）**。在 1.4.5 基础上，按用户反馈把默认
-> 工具栏里原来的「文A 一键翻译」按钮换成 **「简/繁」输入字形切换**；图标随状态显示
-> 「简」或「繁」，点亮后输出繁体、熄灭输出简体。一键翻译仍在键盘底部大按钮和
-> 「排列」自定义入口里可用；1.4.5 的水印最上层、7 种彩色方案及移除官方签名警告等
-> 功能全部保留；
+> **当前交付：1.4.7 精简版（versionCode 12）**。在 1.4.6 基础上，按用户要求把全项目
+> 显示名称从原来的小写写法统一改为 **AI翻译输入法**：包括 **app_name / 启动器与 IME
+> 服务标签 / 键盘名 / 设置与关于页面 / 屏幕翻译无障碍服务名 / 设置页预览候选条 /
+> 英文翻译源文 / SPDX 署名注释**。之前的全部功能保持不变：
 > 继续保留翻译、
 > 屏幕翻译与 OCR、双拼三方案、基础中文打字和联想词库，删减上游未使用的功能。
 
@@ -96,17 +95,22 @@
     「主题色」以及 6 种彩色方案——**极光霓虹、鎏金、樱花粉、薄荷青、落日、彩虹全息**，
     每种各有浅色/深色键盘用的渐变（浅色用较深宝石色，深色用亮霓虹/粉彩色），可一键切换
     并立即在预览和真实键盘上生效；透明度和开关继续可调。另：设置页预览的候选条示例
-    「CyIME 输入法」改为「ai翻译输入法」，相关启用/选择提示也改为 ai翻译输入法；
+    「CyIME 输入法」改为「AI翻译输入法」，相关启用/选择提示也改为 AI翻译输入法；
     彻底删除非官方签名警告的代码、弹框、Toast 与英文翻译，不再提示从官方下载页重装。
   - **1.4.6 工具栏默认简繁按钮**：默认工具栏第 2 格的「文A 一键翻译」改为 **简繁切换**；
     图标按状态显示「简」/「繁」，点击切换 Rime 输出字形（简体/繁体），长按可进
     「繁体输出」设置。`ToolbarButton.DEFAULT_VISIBLE` 同步更新；从 1.4.5 升级且仍为
     旧默认工具栏的安装会自动迁移一次（保留其它默认按钮和顺序），用户自己调整过的
     工具栏不覆盖。一键翻译仍可通过底部翻译栏和「排列」入口使用，没有删除功能。
+  - **1.4.7 产品名统一大写**：所有源码、资源字符串、Manifest label、测试和构建注释里的
+    产品名的旧小写写法全部替换为 **AI翻译输入法**（`app_name`、`keyboard_name`、
+    `ime_service_label`、标题/搜索/无障碍说明/预览示例/英文翻译源均在内）。
+    英文翻译里的品牌名也写成 `AI翻译输入法`。旧交付 ZIP 的文件名保持小写原样，
+    新交付包统一用 `AI翻译输入法-1.4.7-...` 文件名。
   - 翻译设置：在 CyIME 的 **设置 → AI 翻译 → 翻译与屏幕** 中，可配置翻译服务、
     API、一键翻译语言、屏幕翻译目标语言和悬浮球。该页面也是系统无障碍服务
     条目里的设置入口。
-- 应用名改为 **ai翻译输入法**，使用新图标和新的启动/输入法标签。
+- 应用名改为 **AI翻译输入法**，使用新图标和新的启动/输入法标签。
 - 交付 APK 为 **ARM64（arm64-v8a）**；最低 Android 9（API 28）。本次 CMake/NDK 的 ABI filter 为 arm64-v8a；上游 Gradle ABI split 仍会生成其他 ABI 产物，本交付只使用 arm64-v8a 包。
 - 关闭了上游的“检查更新”；本修改版已删除“非官方安装包/签名警告”的检查、弹框、Toast
   与对应翻译，不再提示用户卸载或从官方下载页重装 CyIME。
@@ -117,9 +121,9 @@
 
 ### 安装与启用
 
-1. 安装发布包 `ai翻译输入法-1.4.6-slim-arm64-v8a.apk`（Android 9+，ARM64）。
-   如果已经安装了此前的修改版 1.0.0–1.4.5，新包使用同一个包名和同一把签名密钥，可直接覆盖升级。
-2. 打开 **ai翻译输入法**，在 **配置选择** 中把「ai翻译输入法」设为当前输入法。
+1. 安装发布包 `AI翻译输入法-1.4.7-slim-arm64-v8a.apk`（Android 9+，ARM64）。
+   如果已经安装了此前的修改版 1.0.0–1.4.6，新包使用同一个包名和同一把签名密钥，可直接覆盖升级。
+2. 打开 **AI翻译输入法**，在 **配置选择** 中把「AI翻译输入法」设为当前输入法。
 3. 如果原先安装了「译键输入法」或官方 CyIME，它们仍会保留，可同时存在。
 
 ### 艺术字水印
@@ -165,7 +169,7 @@
 ### 屏幕翻译（无障碍悬浮球）
 
 - 在同一个设置页打开「开启无障碍服务」，在系统设置的无障碍里启用
-  **ai翻译输入法 · 屏幕翻译**（1.1.0 曾用名「聊天翻译」，组件和权限不变）。
+  **AI翻译输入法 · 屏幕翻译**（1.1.0 曾用名「聊天翻译」，组件和权限不变）。
 - 在「屏幕翻译（无障碍）」卡片里选择**目标语言**（默认简体中文）。源语言会自动检测：
   Bing / Google 使用服务端的自动检测，AI 使用提示词自动识别，MyMemory 在本地
   检测脚本/常用词后作为备用。目标语言选择后立即保存，不需要改动一键翻译的语言。
@@ -200,14 +204,14 @@
   看起来没有变化。遇到读不到时，卡片会给出提示，可换目标语言或向开发者反馈具体
   软件名称/截图。
 - Android 13 及以上通过 APK 直接安装时，可能需要在
-  系统设置 → 应用 → ai翻译输入法 → 应用信息 → 右上角菜单 中允许「受限设置」，
+  系统设置 → 应用 → AI翻译输入法 → 应用信息 → 右上角菜单 中允许「受限设置」，
   才能开启无障碍服务。
 
 ## 签名、包名与版本
 
-- 应用名：`ai翻译输入法`
+- 应用名：`AI翻译输入法`
 - applicationId：`com.yijian.aitranslate`
-- versionName：`1.4.6`（versionCode 11；1.0.0–1.4.5 用户直接覆盖升级）
+- versionName：`1.4.7`（versionCode 12；1.0.0–1.4.6 用户直接覆盖升级）
 - 最低 Android：9（API 28）
 - 目标 ABI：`arm64-v8a`
 - 签名：**1.0.0 起使用的新独立密钥**（与旧版 `com.yijian.ime` 和官方 CyIME 都不同；本次未更换，以便覆盖升级）
@@ -272,7 +276,25 @@ gradle --no-daemon --no-watch-fs -PslimEdition=true -PbundleOcr=true :app:assemb
 
 ## 验证情况
 
-### 1.4.6 精简版（当前交付）
+### 1.4.7 精简版（当前交付）
+
+- 2026-12-26 本机使用 `-PslimEdition=true -PbundleOcr=true` 构建
+  `:app:assembleRelease`，并运行 119 项定向单元测试，全部通过（0 失败、0 跳过）。
+- 产物为 `CyIME-1.4.7-slim-arm64-v8a.apk`，交付时按新品牌名改名为
+  `AI翻译输入法-1.4.7-slim-arm64-v8a.apk`，大小 **86,602,070 字节**
+  （比 1.4.6 少 19 字节）。
+- APK 已由 `apksigner` 验证：包名 `com.yijian.aitranslate`、版本 `1.4.7`（code 12）、
+  application label 为 **`AI翻译输入法`**、native-code 仅 `arm64-v8a`；v2 签名通过，
+  证书 SHA-256 与 1.4.6 相同；可覆盖升级 1.0.0–1.4.6。
+- 源码、资源、Manifest、测试与构建注释中的旧小写产品名已全部替换为大写
+  **AI翻译输入法**；APK 内所有条目都搜索不到旧小写写法，`AI翻译输入法` 出现在
+  DEX/资源中。搜索页、关于页、预览候选条、屏幕翻译无障碍服务名和英文翻译源也已统一。
+- 119 项测试与 1.4.6 相同（没有删除功能或更改测试断言）；水印、7 种配色、简繁
+  默认按钮和移除官方签名警告的改动全部保留。
+- 当前环境没有 Android 真机/模拟器，系统设置里显示的新大写名称和 App 名字的实际
+  呈现还需要安装 APK 后确认。
+
+### 1.4.6 精简版（历史）
 
 - 2026-12-26 本机使用 `-PslimEdition=true -PbundleOcr=true` 构建
   `:app:assembleRelease`，并运行 119 项定向单元测试，全部通过（0 失败、0 跳过）。
@@ -280,13 +302,13 @@ gradle --no-daemon --no-watch-fs -PslimEdition=true -PbundleOcr=true :app:assemb
   `ai翻译输入法-1.4.6-slim-arm64-v8a.apk`，大小 **86,602,089 字节**
   （比 1.4.5 增加 23 字节）。
 - APK 已由 `apksigner` 验证：包名 `com.yijian.aitranslate`、版本 `1.4.6`（code 11）、
-  application label `ai翻译输入法`、native-code 仅 `arm64-v8a`；v2 签名通过，
+  application label `AI翻译输入法`、native-code 仅 `arm64-v8a`；v2 签名通过，
   证书 SHA-256 与 1.4.5 相同；可覆盖升级 1.0.0–1.4.5。
 - 新默认工具栏已确认是 `schema, traditional, emoji, edit, clipboard`（原来是第 2 格
   `one_click_translate`）；新增 `TraditionalToolbarDefaultTest` 3 项，验证默认顺序、
   旧默认工具栏的一次迁移和自定义排列不被改动。加上原有 116 项，共 119 项全部通过。
 - 未删除一键翻译：底部翻译栏仍在，工具栏/菜单可在「排列」里把「一键翻译」加回。
-  水印、7 种配色、预览中的「ai翻译输入法」以及移除官方签名警告的改动均保留。
+  水印、7 种配色、预览中的「AI翻译输入法」以及移除官方签名警告的改动均保留。
 - 当前环境没有 Android 真机/模拟器，简繁按钮在实际输入法里的显示与切换效果
   还需要安装 APK 后确认。
 
@@ -298,14 +320,14 @@ gradle --no-daemon --no-watch-fs -PslimEdition=true -PbundleOcr=true :app:assemb
   `ai翻译输入法-1.4.5-slim-arm64-v8a.apk`，大小 **86,602,066 字节**
   （比 1.4.4 增加 3,879 字节）。
 - APK 已由 `apksigner` 验证：包名 `com.yijian.aitranslate`、版本 `1.4.5`（code 10）、
-  application label `ai翻译输入法`、native-code 仅 `arm64-v8a`；v2 签名通过，
+  application label `AI翻译输入法`、native-code 仅 `arm64-v8a`；v2 签名通过，
   证书 SHA-256 与 1.4.4 相同；可覆盖升级 1.0.0–1.4.4。
 - 定向测试 116 项 = 1.4.4 的 114 项 + `KeyboardWatermarkTest` 新增「配色方案保存回读、
   未知值回落主题色」1 项 + `KeyboardWatermarkRenderTest` 新增「6 种彩色方案都有独立渐变、
   均能绘出可见像素」1 项；`KeyboardWatermarkTest` 6 项、`KeyboardWatermarkRenderTest` 6 项。
   已从源码和测试中删除 `InstallIntegrity` 检查、警告对话框与 `InstallIntegrityTest`。
 - 用 Robolectric 渲染了设置页：缩略预览显示 **7 个配色方案**的选择格，选中「极光霓虹」
-  时水印确实画在按键上方（不再被键帽挡住），候选条示例为「ai翻译输入法」；该电脑渲染
+  时水印确实画在按键上方（不再被键帽挡住），候选条示例为「AI翻译输入法」；该电脑渲染
   只作布局检查，不等同于真机。
 - Release DEX 检查：旧的「CyIME 不是官方安装包…」与「非官方安装包」提示字符串已不存在；
   `keyboard_watermark_style` 设置键和「极光霓虹」等新标签存在。
@@ -322,7 +344,7 @@ gradle --no-daemon --no-watch-fs -PslimEdition=true -PbundleOcr=true :app:assemb
   `ai翻译输入法-1.4.4-slim-arm64-v8a.apk`，大小 **86,598,187 字节**
   （比 1.4.3 增加 1,043 字节）。
 - APK 已由 `apksigner` 验证：包名 `com.yijian.aitranslate`、版本 `1.4.4`（code 9）、
-  application label `ai翻译输入法`、native-code 仅 `arm64-v8a`；v2 签名通过，
+  application label `AI翻译输入法`、native-code 仅 `arm64-v8a`；v2 签名通过，
   证书 SHA-256 与 1.4.3 相同；可覆盖升级 1.0.0–1.4.3。
 - `KeyboardWatermarkRenderTest` 扩到 5 项：新增「600×600 方形键盘上单个 45° 大字的
   旋转后外接框面积约为 70%、极扁键盘用能完整放下的最大字号、只画一个『一』字的
@@ -345,7 +367,7 @@ gradle --no-daemon --no-watch-fs -PslimEdition=true -PbundleOcr=true :app:assemb
   `ai翻译输入法-1.4.3-slim-arm64-v8a.apk`，大小 **86,597,144 字节**
   （比 1.4.2 增加 18,452 字节）。
 - APK 已由 `apksigner` 验证：包名 `com.yijian.aitranslate`、版本 `1.4.3`（code 8）、
-  application label `ai翻译输入法`、native-code 仅 `arm64-v8a`；v2 签名通过，
+  application label `AI翻译输入法`、native-code 仅 `arm64-v8a`；v2 签名通过，
   证书 SHA-256 与 1.4.2 相同；可覆盖升级 1.0.0–1.4.2。
 - 新增 `KeyboardWatermarkTest` 5 项（默认值、换行与长度归一化、保存回读与透明度范围、
   开关/透明度生效条件、设置搜索入口）；新增 `KeyboardWatermarkRenderTest` 3 项
@@ -369,7 +391,7 @@ gradle --no-daemon --no-watch-fs -PslimEdition=true -PbundleOcr=true :app:assemb
   `ai翻译输入法-1.4.2-slim-arm64-v8a.apk`，大小 **86,578,692 字节**
   （比 1.4.1 增加 153 字节）。
 - APK 已由 `apksigner` 验证：包名 `com.yijian.aitranslate`、版本 `1.4.2`（code 7）、
-  application label `ai翻译输入法`、native-code 仅 `arm64-v8a`；v2 签名通过，
+  application label `AI翻译输入法`、native-code 仅 `arm64-v8a`；v2 签名通过，
   证书 SHA-256 与 1.4.1 相同；可覆盖升级 1.0.0–1.4.1。
 - APK 内的 `assets/xime.yaml` 已确认：`style.color_scheme.light: transparent_glass`、
   `style.dark_mode: 0`。DEX 内已确认存在「作者：必胜」和新的「主题」标签，不再存在
@@ -388,7 +410,7 @@ gradle --no-daemon --no-watch-fs -PslimEdition=true -PbundleOcr=true :app:assemb
   `ai翻译输入法-1.4.1-slim-arm64-v8a.apk`，大小 **86,578,539 字节**。
   相比 1.4.0 的 86,637,320 字节减少 58,781 字节（删除打字统计代码与资源后的净变化）。
 - APK 已由 `apksigner` 验证：包名 `com.yijian.aitranslate`、版本 `1.4.1`（code 6）、
-  application label `ai翻译输入法`、native-code 仅 `arm64-v8a`；v2 签名通过，
+  application label `AI翻译输入法`、native-code 仅 `arm64-v8a`；v2 签名通过，
   证书 SHA-256 与 1.4.0 相同；可覆盖升级 1.0.0–1.4.0。
 - 定向测试 84 项：`TypoCaptureTest` 13、`TypoReportJsonTest` 3、
   `LayoutCheckGuardTest` 2、`PerformanceCostsTest` 24、`RetiredDoublePinyinTest` 3、
@@ -413,7 +435,7 @@ gradle --no-daemon --no-watch-fs -PslimEdition=true -PbundleOcr=true :app:assemb
   比 1.3.0 的 115,212,877 字节减少 **28,575,557 字节（约 24.8%）**；
   比 1.2.0 的 84,365,218 字节多 2.27 MB，差值是保留离线 OCR 模型和 OpenCV 所致。
 - APK 已由 `apksigner` 验证：包名 `com.yijian.aitranslate`、版本 `1.4.0`（code 5）、
-  application label `ai翻译输入法`、native-code 仅 `arm64-v8a`；v2 签名通过，
+  application label `AI翻译输入法`、native-code 仅 `arm64-v8a`；v2 签名通过，
   证书 SHA-256 与 1.3.0 相同；可覆盖升级 1.0.0–1.3.0。
 - APK 内容检查：`assets/ocr/ppocr-v5`、`libopencv_java4.so`、`libonnxruntime.so`、
   `librime_jni.so`、`assets/association/` 均保留。已确认不存在：
@@ -442,7 +464,7 @@ gradle --no-daemon --no-watch-fs -PslimEdition=true -PbundleOcr=true :app:assemb
   （94 个任务），产物为 `CyIME-1.3.0-arm64-v8a.apk`，交付时改名为
   `ai翻译输入法-1.3.0-arm64-v8a.apk`（115,212,877 字节）。
 - APK 已由 `apksigner` 验证：包名 `com.yijian.aitranslate`、版本 `1.3.0`（code 4）、
-  application label `ai翻译输入法`、native-code 仅 `arm64-v8a`，使用 1.0.0 起的同一把新
+  application label `AI翻译输入法`、native-code 仅 `arm64-v8a`，使用 1.0.0 起的同一把新
   证书的 v2 签名（v1 未启用）；证书 SHA-256 与下方一致。
 - 合并后的 manifest 包含 `com.yijian.aitranslate.AiTranslateSettingsActivity` 和
   `com.yijian.aitranslate.ChatTranslationAccessibilityService`；悬浮球点击菜单、

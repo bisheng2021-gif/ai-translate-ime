@@ -111,15 +111,15 @@ android {
     }
 
     defaultConfig {
-        // 本分支是独立的 ai翻译输入法 修改版：applicationId 与 CyIME 官方包名不同，
+        // 本分支是独立的 AI翻译输入法 修改版：applicationId 与 CyIME 官方包名不同，
         // 因而可以和原版 CyIME、旧版译键输入法（com.yijian.ime）同时安装，不会互相覆盖。
         // 源码 namespace 仍保留 com.kingzcheung.xime，减少对 Rime/插件等大量源码路径的改动。
         applicationId = "com.yijian.aitranslate"
         minSdk = libs.versions.androidMinSdk.get().toInt()
         targetSdk = libs.versions.androidTargetSdk.get().toInt()
         // 这是独立的新应用包，不复用 CyIME 官方版本号。
-versionCode = 11
-versionName = "1.4.6"
+versionCode = 12
+versionName = "1.4.7"
 
 
         // Isolated Compose rendering on a local x86 emulator; ordinary device tests keep the full app.

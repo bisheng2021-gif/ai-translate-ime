@@ -11,7 +11,7 @@ import java.security.MessageDigest
 // <dir>/libcytranslate-<hash8>-<abi>.so, with <dir> from -Pcyime.translateLibDir, CYIME_TRANSLATE_LIB_DIR or
 // .codex-artifacts/offline-translate/libs. Otherwise it is downloaded from Release `models` / ModelScope.
 // Empty map = no library yet: the APK builds without it (offline translation unsupported everywhere).
-// ai翻译输入法 fork: only arm64-v8a is built. The upstream release asset for
+// AI翻译输入法 fork: only arm64-v8a is built. The upstream release asset for
 // fbc91728 returned 404; this is the arm64 library from CyIME 1.16.11. The
 // native source in tools/offline_translate is unchanged since 2026-11-08 and
 // this library exports the same three JNI entry points.
