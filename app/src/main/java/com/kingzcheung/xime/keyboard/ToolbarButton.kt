@@ -87,10 +87,19 @@ enum class ToolbarButton(
 
     companion object {
         // 仅在用户还没有保存工具栏偏好时使用，保留已有选择及顺序。
-        val DEFAULT_VISIBLE = linkedSetOf(SCHEMA, ONE_CLICK_TRANSLATE, EMOJI, EDIT, CLIPBOARD).let { base ->
+        // 1.4.6 按用户测试反馈：默认工具栏里原来的「文A 一键翻译」改成「简/繁」输入字形开关。
+        // 一键翻译仍可在「排列」里加回，底部翻译条的大「一键翻译」按钮也不受影响。
+        val DEFAULT_VISIBLE = linkedSetOf(SCHEMA, TRADITIONAL, EMOJI, EDIT, CLIPBOARD).let { base ->
             if (com.kingzcheung.xime.BuildConfig.SLIM_EDITION) base
             else (base + listOf(HANDWRITING_LOOKUP, VOICE)).toCollection(linkedSetOf())
         }
+
+        /** 1.4.5 及更早的默认工具栏；升级时只迁移这份原样默认布局，用户自定义的排列保持不动。 */
+        val LEGACY_DEFAULT_VISIBLE_WITH_TRANSLATE =
+            linkedSetOf(SCHEMA, ONE_CLICK_TRANSLATE, EMOJI, EDIT, CLIPBOARD).let { base ->
+                if (com.kingzcheung.xime.BuildConfig.SLIM_EDITION) base
+                else (base + listOf(HANDWRITING_LOOKUP, VOICE)).toCollection(linkedSetOf())
+            }
 
         /** 菜单默认一页 8 项（另加末尾的“排列”）：只放打字时会临时调整的入口，其余可在“排列”中加入。 */
         // 字幕不在这份清单里：它是「字幕」插件的按钮，插件装上并启用时才放进菜单（CaptionPlugin）。

@@ -356,9 +356,17 @@ object SettingsPreferences {
 
     private const val KEY_TOOLBAR_BUTTONS = "toolbar_buttons"
     private val DEFAULT_TOOLBAR_BUTTONS = com.kingzcheung.xime.keyboard.ToolbarButton.DEFAULT_VISIBLE.joinToString(",") { it.id }
+    private val LEGACY_DEFAULT_TOOLBAR_BUTTONS =
+        com.kingzcheung.xime.keyboard.ToolbarButton.LEGACY_DEFAULT_VISIBLE_WITH_TRANSLATE.joinToString(",") { it.id }
 
     fun getToolbarButtons(context: Context): List<String> {
-        val raw = getPrefs(context).getString(KEY_TOOLBAR_BUTTONS, DEFAULT_TOOLBAR_BUTTONS) ?: DEFAULT_TOOLBAR_BUTTONS
+        val prefs = getPrefs(context)
+        var raw = prefs.getString(KEY_TOOLBAR_BUTTONS, DEFAULT_TOOLBAR_BUTTONS) ?: DEFAULT_TOOLBAR_BUTTONS
+        // 1.4.6：旧默认工具栏里的「一键翻译」换成简繁开关一次；用户自己排过的不动。
+        if (raw == LEGACY_DEFAULT_TOOLBAR_BUTTONS) {
+            raw = DEFAULT_TOOLBAR_BUTTONS
+            prefs.edit().putString(KEY_TOOLBAR_BUTTONS, raw).apply()
+        }
         return com.kingzcheung.xime.keyboard.ToolbarButton.normalizeIds(raw.split(",").filter { it.isNotEmpty() })
     }
 
