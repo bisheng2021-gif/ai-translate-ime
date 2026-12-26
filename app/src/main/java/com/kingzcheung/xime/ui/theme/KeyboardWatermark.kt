@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.toArgb
 import com.kingzcheung.xime.settings.KeyboardWatermark
+import com.kingzcheung.xime.settings.KeyboardWatermarkStyle
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.min
@@ -47,13 +48,14 @@ internal data class KeyboardWatermarkLayout(
 )
 
 /**
- * 在已经画好的键盘背景和按键之间铺一层艺术字水印：[onDrawBehind] 先画水印，随后内容（按键、候选栏）
- * 会盖在上面。合成好的水印只在尺寸 / 文字 / 颜色变化时重新生成，平时每帧只画一张位图，不重新排字。
+ * 画一层艺术字水印覆盖在键盘最上层（由 KeyboardView 放在所有按键、候选栏和面板之后绘制）；
+ * 合成好的水印只在尺寸 / 文字 / 颜色 / 配色变化时重新生成，平时每帧只画一张位图，不重新排字。
  *
  * 2026-12-26 用户反馈：只要**一个**大字、不要平铺很多个；字要大，整块 45° 外接方形约占键盘面积 70%，
  * 逆时针 45° 对齐。因此这里只画一次，字号由 [keyboardWatermarkLayout] 按面积目标计算；
  * 45° 旋转后外接框是正方形，中心对齐键盘中心。特别扁的键盘按短边 96% 封顶，避免裁字。
- * 字用主题强调色做渐变填充、浅色描边并带轻微投影，所有颜色都乘上用户设置的透明度。
+ * 字用所选彩色方案的渐变填充、浅色描边并带轻微投影，所有颜色都乘上用户设置的透明度；
+ * 浮在按键上方后也能看得清。
  */
 fun Modifier.keyboardWatermark(
     watermark: KeyboardWatermark,
@@ -71,9 +73,57 @@ fun Modifier.keyboardWatermark(
             accentColor = accentColor,
             keyTextColor = keyTextColor,
             isDark = isDark,
+            style = watermark.style,
         )
         onDrawBehind { if (bitmap != null) drawImage(bitmap) }
     }
+}
+
+/**
+ * 艺术字水印的渐变配色。`THEME` 跟随当前键盘主题；其他方案是固定的彩色艺术字，
+ * 浅色键盘用较深的宝石色（压在白色键帽上也看得清），深色键盘用更亮的霓虹/粉彩色。
+ */
+internal fun keyboardWatermarkColors(
+    style: KeyboardWatermarkStyle,
+    accentColor: Color,
+    keyTextColor: Color,
+    isDark: Boolean,
+): List<Color> = when (style) {
+    KeyboardWatermarkStyle.THEME -> listOf(
+        lerp(accentColor, Color.White, if (isDark) 0.44f else 0.30f),
+        accentColor,
+        lerp(accentColor, keyTextColor, 0.42f),
+    )
+    KeyboardWatermarkStyle.AURORA -> if (isDark) listOf(
+        Color(0xFF4DE8FF), Color(0xFF9B7CFF), Color(0xFFFF7AD9),
+    ) else listOf(
+        Color(0xFF0077B6), Color(0xFF6D3AE8), Color(0xFFD81B60),
+    )
+    KeyboardWatermarkStyle.GOLD -> if (isDark) listOf(
+        Color(0xFFFFE9A6), Color(0xFFFFC857), Color(0xFFFF9F43),
+    ) else listOf(
+        Color(0xFF9A6506), Color(0xFFD49A18), Color(0xFFB86A00),
+    )
+    KeyboardWatermarkStyle.SAKURA -> if (isDark) listOf(
+        Color(0xFFFFD0E0), Color(0xFFFF8FB8), Color(0xFFE88CF5),
+    ) else listOf(
+        Color(0xFFC2185B), Color(0xFFE91E63), Color(0xFF8E24AA),
+    )
+    KeyboardWatermarkStyle.MINT -> if (isDark) listOf(
+        Color(0xFFB2FFEC), Color(0xFF5CE8D2), Color(0xFF74C0FC),
+    ) else listOf(
+        Color(0xFF00796B), Color(0xFF00A896), Color(0xFF1976D2),
+    )
+    KeyboardWatermarkStyle.SUNSET -> if (isDark) listOf(
+        Color(0xFFFFB86B), Color(0xFFFF7A8A), Color(0xFFE58BFF),
+    ) else listOf(
+        Color(0xFFB7410E), Color(0xFFE2574C), Color(0xFFC2185B),
+    )
+    KeyboardWatermarkStyle.HOLO -> if (isDark) listOf(
+        Color(0xFFFF79B0), Color(0xFFFFD166), Color(0xFF69F0AE), Color(0xFF4FC3F7), Color(0xFFB388FF),
+    ) else listOf(
+        Color(0xFFD81B60), Color(0xFFF57C00), Color(0xFF2E7D32), Color(0xFF1565C0), Color(0xFF6A1B9A),
+    )
 }
 
 /**
@@ -135,12 +185,13 @@ internal fun renderKeyboardWatermarkBitmap(
     accentColor: Color,
     keyTextColor: Color,
     isDark: Boolean,
+    style: KeyboardWatermarkStyle = KeyboardWatermarkStyle.THEME,
 ): ImageBitmap? {
     val displayText = text.trim()
     if (width <= 0 || height <= 0 || displayText.isEmpty() || opacity <= 0f) return null
     return runCatching {
         val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-        drawKeyboardWatermark(Canvas(bitmap), width.toFloat(), height.toFloat(), displayText, opacity, accentColor, keyTextColor, isDark)
+        drawKeyboardWatermark(Canvas(bitmap), width.toFloat(), height.toFloat(), displayText, opacity, accentColor, keyTextColor, isDark, style)
         bitmap.asImageBitmap()
     }.getOrNull()
 }
@@ -154,22 +205,29 @@ private fun drawKeyboardWatermark(
     accentColor: Color,
     keyTextColor: Color,
     isDark: Boolean,
+    colorStyle: KeyboardWatermarkStyle,
 ) {
     val layout = keyboardWatermarkLayout(width, height, text) ?: return
     val alpha = opacity.coerceIn(0f, 1f)
     val font = layout.fontSizePx
     val fillPaint = watermarkTextPaint(font)
 
-    val highlight = lerp(accentColor, Color.White, if (isDark) 0.44f else 0.30f)
-    val deep = lerp(accentColor, keyTextColor, 0.42f)
+    val colors = keyboardWatermarkColors(colorStyle, accentColor, keyTextColor, isDark)
+    val shaderColors = IntArray(colors.size) { index ->
+        val factor = when {
+            colors.size == 1 -> 1f
+            index == 0 -> 0.92f
+            index == colors.lastIndex -> 0.90f
+            else -> 1f
+        }
+        colors[index].copy(alpha = alpha * factor).toArgb()
+    }
+    val colorStops = if (colors.size == 1) floatArrayOf(0f)
+    else FloatArray(colors.size) { it / (colors.size - 1f) }
     val fillShader = LinearGradient(
         0f, 0f, width, height,
-        intArrayOf(
-            highlight.copy(alpha = alpha * 0.92f).toArgb(),
-            accentColor.copy(alpha = alpha).toArgb(),
-            deep.copy(alpha = alpha * 0.9f).toArgb(),
-        ),
-        floatArrayOf(0f, 0.55f, 1f),
+        shaderColors,
+        colorStops,
         Shader.TileMode.CLAMP,
     )
     fillPaint.shader = fillShader
@@ -197,7 +255,7 @@ private fun drawKeyboardWatermark(
     val baseline = centerY + baselineOffset
 
     canvas.save()
-    // 绕键盘中心逆时针转 45°，单个大字从左下朝右上斜铺在背景上；后面按键会盖在上面。
+    // 绕键盘中心逆时针转 45°，单个大字从左下朝右上斜铺；这一层由 KeyboardView 放在最上面。
     canvas.rotate(layout.angleDegrees, centerX, centerY)
     canvas.drawText(text, x, baseline + shadowOffset, shadowPaint)
     canvas.drawText(text, x, baseline, outlinePaint)

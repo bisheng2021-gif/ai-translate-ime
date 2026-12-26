@@ -11,12 +11,29 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 
+/** 艺术字水印的配色方案；[THEME] 从当前键盘主题的强调色和文字色派生，其余是固定彩色方案。 */
+enum class KeyboardWatermarkStyle(val id: String, val label: String) {
+    THEME("theme", "主题色"),
+    AURORA("aurora", "极光霓虹"),
+    GOLD("gold", "鎏金"),
+    SAKURA("sakura", "樱花粉"),
+    MINT("mint", "薄荷青"),
+    SUNSET("sunset", "落日"),
+    HOLO("holo", "彩虹全息"),
+    ;
+
+    companion object {
+        fun fromId(id: String?): KeyboardWatermarkStyle = entries.firstOrNull { it.id == id } ?: THEME
+    }
+}
+
 /** 用户自定义的键盘背景艺术字水印；空文字或关闭开关时不显示。 */
 @Immutable
 data class KeyboardWatermark(
     val text: String = "",
     val opacity: Float = KeyboardWatermarkPreferences.DEFAULT_OPACITY,
     val enabled: Boolean = true,
+    val style: KeyboardWatermarkStyle = KeyboardWatermarkStyle.THEME,
 ) {
     val displayText: String get() = text.trim()
     val isActive: Boolean get() = enabled && displayText.isNotEmpty() && opacity > 0.001f
@@ -30,10 +47,11 @@ object KeyboardWatermarkPreferences {
     const val KEY_TEXT = "keyboard_watermark_text"
     const val KEY_OPACITY = "keyboard_watermark_opacity"
     const val KEY_ENABLED = "keyboard_watermark_enabled"
+    const val KEY_STYLE = "keyboard_watermark_style"
     const val MAX_TEXT_LENGTH = 20
     const val DEFAULT_OPACITY = 0.25f
 
-    private val WATCHED_KEYS = setOf(KEY_TEXT, KEY_OPACITY, KEY_ENABLED)
+    private val WATCHED_KEYS = setOf(KEY_TEXT, KEY_OPACITY, KEY_ENABLED, KEY_STYLE)
 
     fun read(context: Context): KeyboardWatermark = read(SettingsPreferences.getPrefsPublic(context))
 
@@ -41,7 +59,8 @@ object KeyboardWatermarkPreferences {
         val text = normalizeText(prefs.getString(KEY_TEXT, "") ?: "")
         val opacity = normalizeOpacity(prefs.getFloat(KEY_OPACITY, DEFAULT_OPACITY))
         val enabled = prefs.getBoolean(KEY_ENABLED, true)
-        return KeyboardWatermark(text = text, opacity = opacity, enabled = enabled)
+        val style = KeyboardWatermarkStyle.fromId(prefs.getString(KEY_STYLE, KeyboardWatermarkStyle.THEME.id))
+        return KeyboardWatermark(text = text, opacity = opacity, enabled = enabled, style = style)
     }
 
     fun setText(context: Context, text: String) {
@@ -54,6 +73,10 @@ object KeyboardWatermarkPreferences {
 
     fun setEnabled(context: Context, enabled: Boolean) {
         SettingsPreferences.getPrefsPublic(context).edit().putBoolean(KEY_ENABLED, enabled).apply()
+    }
+
+    fun setStyle(context: Context, style: KeyboardWatermarkStyle) {
+        SettingsPreferences.getPrefsPublic(context).edit().putString(KEY_STYLE, style.id).apply()
     }
 
     /** 单行输入：换行粘贴进输入框时也按空格处理，并限制长度，避免艺术字缩成看不清的小字。 */

@@ -584,8 +584,6 @@ WS 连接失败	WS connection failed
 正在恢复备份…	Restoring backup…
 正在加载输入法引擎...	Loading input engine...
 初始化失败	Initialization failed
-非官方安装包	Unofficial installer
-这个 CyIME 不是作者签名发布的，可能被人改过。输入法能看到你打的每个字，请卸载后从官方下载页重新安装。	This CyIME wasn't signed and released by the author and may have been modified. A keyboard can see everything you type, so please uninstall it and reinstall from the official download page.
 去下载	Download
 知道了	Got it
 语音会话尚未启动	Voice session not started
@@ -689,7 +687,6 @@ candidate_transform(T9) 连续失败 {0} 次，禁用当前实例的变换；重
 逗号	=
 句号	=
 问号	=
-CyIME 不是官方安装包，可能被人改过，请从官方下载页重装	This CyIME isn't an official build and may have been modified. Please reinstall from the official download page
 正在加载键盘配置...	Loading keyboard settings...
 正在准备词库，首次使用需要稍候...	Preparing the dictionary; the first time takes a moment...
 输入会话未就绪	Input session not ready
@@ -4718,7 +4715,6 @@ CyIME 默认使用本地输入与识别。主动启用在线语音或其他联�
 方案尚未生效，请稍后重试。若问题仍然存在，请在「已安装的方案」中点击「重新部署(修复)」	Scheme not yet active. Try again later or use Redeploy (repair) under Installed schemes
 无法切换到「{0}」：{1}	Cannot switch to “{0}”: {1}
 仅删除此布局，保留词库和学习记录。若正在使用此布局，将切换至中文 26 键。	Delete only this layout and keep dictionaries and learning history. If in use, switch to Chinese 26-key.
-当前安装包未经官方签名，可能已被修改。输入法可读取输入内容，请卸载此版本并从官方下载页重新安装 CyIME。	This package lacks the official signature and may have been modified. An input method can read what you type. Uninstall this version and reinstall CyIME from the official download page.
 浅色角标在键盘上隐藏，仍可输入对应符号。	Faded corner labels are hidden but their symbols remain available.
 全拼和双拼支持中英文整句输入。关闭后，仅保留中文中常用的英文词，如 ok、bug、B站。	Enter Chinese and English together in full or double pinyin. When off, only common English terms such as ok, bug and B站 are offered.
 14 键支持中英文整句输入，九键不支持。关闭后，九键和 14 键仅保留中文中常用的英文词，如 ok、bug、B站。	Mixed sentences are supported on 14 keys but not nine keys. When off, both layouts offer only common English terms such as ok, bug and B站.
@@ -5307,3 +5303,16 @@ CyIME 隐私策略	CyIME Privacy Policy
 透明度	Opacity
 0% 完全透明，100% 最明显；默认 25%。	0% is invisible, 100% is strongest; default 25%.
 把喜欢的字句做成一个超大的 45° 艺术字，斜铺在键盘背景上（约占键盘七成面积）。水印位于按键下方，不会挡住按键文字。	Turn your favorite words into one oversized 45° artistic text across the keyboard background (about 70% of its area). It sits behind the keys and never covers the key labels.
+把喜欢的字句做成一个超大的 45° 艺术字，斜铺在键盘最上层（约占键盘七成面积）。水印浮在按键上方，不会拦截点击；透明度调低后不会影响看清按键。	Turn your favorite words into one oversized 45° artistic text floating above the keyboard (about 70% of its area). It sits over the keys without intercepting taps; lower the opacity to keep keys easy to read.
+样式方案	Style
+选择一种艺术字配色，立即在上方预览。	Pick a color style for the artistic text; the preview above updates instantly.
+主题色	Theme color
+极光霓虹	Aurora neon
+鎏金	Gilded gold
+樱花粉	Sakura pink
+薄荷青	Mint
+落日	Sunset
+彩虹全息	Rainbow holo
+请先选择 ai翻译输入法	Please select ai翻译输入法 as the keyboard first
+启用 ai翻译输入法	Enable ai翻译输入法
+选择 ai翻译输入法	Choose ai翻译输入法

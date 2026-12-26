@@ -13,6 +13,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import com.kingzcheung.xime.settings.KeyboardWatermarkStyle
 import java.io.File
 
 @RunWith(AndroidJUnit4::class)
@@ -76,6 +77,23 @@ class KeyboardWatermarkRenderTest {
         // 45° 单个字的外接像素框应接近正方形；若还是平铺，形状会是长条或重复多份。
         assertTrue("45° 外接框应接近正方形：${width}x$height", kotlin.math.abs(width - height) <= maxOf(width, height) * 0.12f)
         assertEquals("只画一个「一」字，连通块应为 1", 1, connectedComponents(bitmap, threshold = 24))
+    }
+
+    @Test fun allColorfulSchemesRenderAndHaveDistinctGradients() {
+        val colorful = KeyboardWatermarkStyle.entries.filter { it != KeyboardWatermarkStyle.THEME }
+        assertTrue("应至少有 6 种彩色方案", colorful.size >= 6)
+        val palettes = colorful.map { style ->
+            val colors = keyboardWatermarkColors(style, accent, textColor, false)
+            assertTrue("${style.label} 应至少有 3 个渐变色", colors.size >= 3)
+            assertTrue("${style.label} 的首尾颜色应不同", colors.first() != colors.last())
+            val image = renderKeyboardWatermarkBitmap(
+                600, 600, "平安喜乐", 0.6f, accent, textColor, false, style,
+            )
+            assertNotNull("${style.label} 应能绘制", image)
+            assertTrue("${style.label} 应画出可见像素", countVisible(image!!.asAndroidBitmap()) > 500)
+            colors.map { it.value }
+        }
+        assertTrue("各彩色方案的配色应互不相同", palettes.toSet().size == colorful.size)
     }
 
     @Test fun optionalVisualQaExport() {

@@ -1,6 +1,10 @@
 package com.kingzcheung.xime.ui.settings
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -10,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.twotone.Draw
 import androidx.compose.material3.HorizontalDivider
@@ -26,6 +31,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -33,10 +41,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.kingzcheung.xime.settings.FrostedGlassPreferences
 import com.kingzcheung.xime.settings.KeyboardWatermarkPreferences
+import com.kingzcheung.xime.settings.KeyboardWatermarkStyle
 import com.kingzcheung.xime.settings.SettingsPreferences
 import com.kingzcheung.xime.ui.i18n.Text
 import com.kingzcheung.xime.ui.theme.CustomImageTheme
 import com.kingzcheung.xime.ui.theme.KeyboardThemes
+import com.kingzcheung.xime.ui.theme.keyboardWatermarkColors
+import com.kingzcheung.xime.ui.theme.resolveKeyboardPalette
 import kotlin.math.roundToInt
 
 /**
@@ -53,6 +64,7 @@ fun KeyboardWatermarkSettingsContent(onBack: () -> Unit) {
         if (themeId == CustomImageTheme.ID) CustomImageTheme.baseFor(context, themeId) else themeId
     }
     val previewTheme = remember(schemeId) { KeyboardThemes.getRenderingScheme(schemeId) }
+    val previewPalette = remember(schemeId, isDark) { resolveKeyboardPalette(schemeId, isDark) }
     val watermark = KeyboardWatermarkPreferences.rememberKeyboardWatermark()
     // 本地草稿只让输入框的光标跟手；每次改动立即写入设置，真实键盘与预览同步生效。
     var textDraft by remember { mutableStateOf(watermark.text) }
@@ -68,7 +80,7 @@ fun KeyboardWatermarkSettingsContent(onBack: () -> Unit) {
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        text = "把喜欢的字句做成一个超大的 45° 艺术字，斜铺在键盘背景上（约占键盘七成面积）。水印位于按键下方，不会挡住按键文字。",
+                        text = "把喜欢的字句做成一个超大的 45° 艺术字，斜铺在键盘最上层（约占键盘七成面积）。水印浮在按键上方，不会拦截点击；透明度调低后不会影响看清按键。",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -122,6 +134,40 @@ fun KeyboardWatermarkSettingsContent(onBack: () -> Unit) {
                                 KeyboardWatermarkPreferences.setText(context, "")
                             }) {
                                 Text("清空文字")
+                            }
+                        }
+                    }
+                }
+            }
+
+            item {
+                SettingsSection(title = "样式方案") {
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text(
+                            text = "选择一种艺术字配色，立即在上方预览。",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        KeyboardWatermarkStyle.entries.chunked(3).forEach { rowStyles ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                rowStyles.forEach { style ->
+                                    WatermarkStyleOption(
+                                        style = style,
+                                        selected = watermark.style == style,
+                                        colors = keyboardWatermarkColors(
+                                            style, previewPalette.accent, previewPalette.text, isDark,
+                                        ),
+                                        onClick = { KeyboardWatermarkPreferences.setStyle(context, style) },
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                }
+                                repeat(3 - rowStyles.size) { Spacer(Modifier.weight(1f)) }
                             }
                         }
                     }
@@ -195,5 +241,45 @@ fun KeyboardWatermarkSettingsContent(onBack: () -> Unit) {
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun WatermarkStyleOption(
+    style: KeyboardWatermarkStyle,
+    selected: Boolean,
+    colors: List<Color>,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val shape = RoundedCornerShape(10.dp)
+    Column(
+        modifier = modifier
+            .clip(shape)
+            .background(if (selected) MaterialTheme.colorScheme.primaryContainer
+            else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f))
+            .border(
+                width = if (selected) 2.dp else 1.dp,
+                color = if (selected) MaterialTheme.colorScheme.primary
+                else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
+                shape = shape,
+            )
+            .clickable(onClick = onClick)
+            .padding(horizontal = 8.dp, vertical = 9.dp)
+            .testTag("keyboard-watermark-style-${style.id}"),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(
+            modifier = Modifier.fillMaxWidth().height(10.dp).clip(RoundedCornerShape(5.dp))
+                .background(Brush.horizontalGradient(colors)),
+        )
+        Spacer(Modifier.height(6.dp))
+        Text(
+            text = style.label,
+            style = MaterialTheme.typography.labelMedium,
+            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+            maxLines = 1,
+        )
     }
 }

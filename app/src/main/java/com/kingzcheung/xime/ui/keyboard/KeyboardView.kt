@@ -776,13 +776,6 @@ fun KeyboardView(
             KeyboardBackgroundMotionLayer(backgroundImageSlot, backgroundMotion, splitKeyboardGap,
                 glass = inputPreferences.frostedGlass.enabled, bleedPx = bleedPx)
         }
-        // 用户自定义艺术字水印：在键盘背景和按键之间铺一层，放在这里才能被后面所有按键、候选栏和面板盖住。
-        if (customWatermark.isActive && !state.handwritingExpanded) {
-            Spacer(Modifier.matchParentSize()
-                .keyboardWatermark(customWatermark, accentColor, keyTextColor, state.isDarkTheme)
-                // 分体中缝继续透出宿主，而不是被水印填满。
-                .splitGapCutout(splitKeyboardGap))
-        }
         // 长按候选删除自造词：确认覆盖层状态（键盘视图内渲染，不弹独立
         // 窗口——焦点型弹窗会抢焦点导致 IME 被系统收起）
         // 长按删除待确认项：词文本 + 确认后执行（候选栏/展开页共用同一确认覆盖层）
@@ -3399,6 +3392,12 @@ fun KeyboardView(
                     incognitoConfirm = false
                     SettingsPreferences.setIncognito(quickContext, true)
                 })
+        }
+        // 用户自定义艺术字水印：放在键盘内容的最上层，盖在按键、候选栏和面板之上才看得清。
+        // Spacer 没有点击处理，不会拦截按键；40 高于本根 Box 里最高的 30（SpaceVoiceLockLayer）。
+        if (customWatermark.isActive && !state.handwritingExpanded) {
+            Spacer(Modifier.matchParentSize().zIndex(40f)
+                .keyboardWatermark(customWatermark, accentColor, keyTextColor, state.isDarkTheme))
         }
     }
     } // FloatingKeyboardContainer: resize overlay must stay outside the floating card.

@@ -68,6 +68,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
 import com.kingzcheung.xime.settings.KeysConfigHelper
 import com.kingzcheung.xime.settings.KeyboardWatermark
 import com.kingzcheung.xime.settings.SettingsPreferences
@@ -326,7 +327,8 @@ internal fun ThemeKeyboardPreview(
                 .keyboardBackground(theme.keyboardBackground, isDark, bgColor, LocalKeyboardInputPreferences.current.frostedGlass),
         ) {
             if (watermark.isActive) {
-                Spacer(Modifier.fillMaxSize().keyboardWatermark(watermark, accent, textColor, isDark))
+                // 和真实键盘一致：水印浮在最上层，盖在按键和候选栏上。
+                Spacer(Modifier.fillMaxSize().zIndex(1f).keyboardWatermark(watermark, accent, textColor, isDark))
             }
             Column(
                 modifier = Modifier
@@ -459,17 +461,8 @@ private fun CandidateBarPreview(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             PreviewCandidate(
-                text = "CyIME",
+                text = "ai翻译输入法",
                 isSelected = true,
-                accent = accent,
-                textColor = textColor,
-                selectedTextColor = selectedTextColor,
-                textSize = textSize
-            )
-            Spacer(modifier = Modifier.width(4.dp))
-            PreviewCandidate(
-                text = "输入法",
-                isSelected = false,
                 accent = accent,
                 textColor = textColor,
                 selectedTextColor = selectedTextColor,

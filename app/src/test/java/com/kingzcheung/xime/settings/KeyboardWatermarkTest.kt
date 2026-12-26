@@ -68,4 +68,15 @@ class KeyboardWatermarkTest {
             it.target == com.kingzcheung.xime.ui.settings.SettingsRoutes.KeyboardWatermark
         })
     }
+
+    @Test fun styleRoundTripsAndUnknownValueFallsBackToTheme() {
+        assertEquals(KeyboardWatermarkStyle.THEME, KeyboardWatermarkPreferences.read(app).style)
+        KeyboardWatermarkPreferences.setStyle(app, KeyboardWatermarkStyle.HOLO)
+        assertEquals(KeyboardWatermarkStyle.HOLO, KeyboardWatermarkPreferences.read(app).style)
+        prefs.edit().putString(KeyboardWatermarkPreferences.KEY_STYLE, "not-a-style").commit()
+        assertEquals(KeyboardWatermarkStyle.THEME, KeyboardWatermarkPreferences.read(app).style)
+        assertTrue(KeyboardWatermarkStyle.entries.map { it.label }.containsAll(
+            listOf("主题色", "极光霓虹", "鎏金", "樱花粉", "薄荷青", "落日", "彩虹全息"),
+        ))
+    }
 }
