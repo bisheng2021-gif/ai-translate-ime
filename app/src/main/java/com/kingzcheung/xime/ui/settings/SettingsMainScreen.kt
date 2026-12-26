@@ -316,7 +316,19 @@ fun SettingsMainContent(
                             onClick = onNavigateToTheme,
                             showArrow = true
                         )
+                        HorizontalDivider(
+                            modifier = Modifier.padding(start = 56.dp),
+                            thickness = 0.5.dp,
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                        )
                     }
+                    SettingsItem(
+                        icon = Icons.TwoTone.Draw,
+                        title = stringResource(R.string.item_watermark_title), searchKey = "艺术字水印",
+                        subtitle = stringResource(R.string.item_watermark_summary),
+                        onClick = { onNavigateToRoute(SettingsRoutes.KeyboardWatermark) },
+                        showArrow = true
+                    )
                     HorizontalDivider(
                         modifier = Modifier.padding(start = 56.dp),
                         thickness = 0.5.dp,

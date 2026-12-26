@@ -69,12 +69,14 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kingzcheung.xime.settings.KeysConfigHelper
+import com.kingzcheung.xime.settings.KeyboardWatermark
 import com.kingzcheung.xime.settings.SettingsPreferences
 import com.kingzcheung.xime.ui.keyboard.LocalKeyCornerRadius
 import com.kingzcheung.xime.ui.keyboard.crispShadowColor
 import com.kingzcheung.xime.ui.theme.KeyboardColorScheme
 import com.kingzcheung.xime.ui.theme.KeyboardThemes
 import com.kingzcheung.xime.ui.theme.keyboardBackground
+import com.kingzcheung.xime.ui.theme.keyboardWatermark
 import kotlinx.coroutines.launch
 
 private val QWERTY_ROW0 = listOf("Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P")
@@ -289,6 +291,8 @@ internal fun ThemeKeyboardPreview(
     // 键色、字色按这个 id 去主题表里取。还没存的主题（「我的图片」调整页）表里没有，
     // 按 theme.id 取会落到全局默认色（深色是半透明白键），要传它沿用的主题。
     colorThemeId: String = theme.id,
+    /** 艺术字水印：只在本页预览时传入；默认不显示，主题选择页等旧预览保持原样。 */
+    watermark: KeyboardWatermark = KeyboardWatermark(),
 ) {
     val bgColor = if (isDark) theme.keyboardBgDark else theme.keyboardBgLight
     val accent = if (isDark) theme.accentDark else theme.accentLight
@@ -321,6 +325,9 @@ internal fun ThemeKeyboardPreview(
                 .clip(RoundedCornerShape(12.dp))
                 .keyboardBackground(theme.keyboardBackground, isDark, bgColor, LocalKeyboardInputPreferences.current.frostedGlass),
         ) {
+            if (watermark.isActive) {
+                Spacer(Modifier.fillMaxSize().keyboardWatermark(watermark, accent, textColor, isDark))
+            }
             Column(
                 modifier = Modifier
                     .fillMaxSize()

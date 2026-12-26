@@ -234,6 +234,9 @@ fun SettingsScreen(
                 onThemeChanged = onThemeChanged
             )
         }
+        composable(SettingsRoutes.KeyboardWatermark) {
+            KeyboardWatermarkSettingsContent(onBack = { navController.popBackStack() })
+        }
         composable(SettingsRoutes.Plugins) {
             PluginsSettingsContent(
                 onBack = { navController.popBackStack() },

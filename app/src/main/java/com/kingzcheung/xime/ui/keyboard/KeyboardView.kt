@@ -131,6 +131,8 @@ import com.kingzcheung.xime.ui.menubar.ToolbarCustomizeView
 import com.kingzcheung.xime.ui.theme.KeyboardThemes
 import com.kingzcheung.xime.ui.theme.CyMotion
 import com.kingzcheung.xime.ui.theme.keyboardBackground
+import com.kingzcheung.xime.ui.theme.keyboardWatermark
+import com.kingzcheung.xime.settings.KeyboardWatermarkPreferences
 import com.kingzcheung.xime.ui.theme.cySwapFadeIn
 import com.kingzcheung.xime.util.FileLogger
 import com.kingzcheung.xime.util.PermissionHelper
@@ -369,6 +371,7 @@ fun KeyboardView(
     val kbShadow = KeysConfigHelper.getKeyboardShadow()
     val kbKey = KeysConfigHelper.getKeyboardKeyConfig()
     val palette = com.kingzcheung.xime.ui.theme.resolveKeyboardPalette(state.themeId, state.isDarkTheme)
+    val customWatermark = KeyboardWatermarkPreferences.rememberKeyboardWatermark()
     val keyboardBgColor = palette.background
     val keyBgColor = palette.key
     val keyTextColor = palette.text
@@ -772,6 +775,13 @@ fun KeyboardView(
         if (backgroundMotion != null && backgroundImageSlot != null) {
             KeyboardBackgroundMotionLayer(backgroundImageSlot, backgroundMotion, splitKeyboardGap,
                 glass = inputPreferences.frostedGlass.enabled, bleedPx = bleedPx)
+        }
+        // 用户自定义艺术字水印：在键盘背景和按键之间铺一层，放在这里才能被后面所有按键、候选栏和面板盖住。
+        if (customWatermark.isActive && !state.handwritingExpanded) {
+            Spacer(Modifier.matchParentSize()
+                .keyboardWatermark(customWatermark, accentColor, keyTextColor, state.isDarkTheme)
+                // 分体中缝继续透出宿主，而不是被水印填满。
+                .splitGapCutout(splitKeyboardGap))
         }
         // 长按候选删除自造词：确认覆盖层状态（键盘视图内渲染，不弹独立
         // 窗口——焦点型弹窗会抢焦点导致 IME 被系统收起）

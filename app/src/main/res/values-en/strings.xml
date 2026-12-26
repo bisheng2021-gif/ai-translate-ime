@@ -30,6 +30,8 @@
     <string name="section_look">Appearance</string>
     <string name="item_theme_title">Theme and look</string>
     <string name="item_theme_summary">Colors, glass, visual style, key text size and corner hints</string>
+    <string name="item_watermark_title">Artistic watermark</string>
+    <string name="item_watermark_summary">Custom text and opacity on the keyboard background</string>
     <string name="status_glass_suffix">%1$s · Glass</string>
     <string name="item_candidates_title">Candidates</string>
     <string name="item_candidates_summary">Text size, candidate notes, candidates per page</string>

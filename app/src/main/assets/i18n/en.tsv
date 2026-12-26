@@ -5294,3 +5294,15 @@ CyIME 隐私策略	CyIME Privacy Policy
 已识别为「跨端备份（JSON）」，请选择要合并的项	Recognized as "Cross-device backup (JSON)"; choose items to merge
 所选文件是「自定义按键备份」（.cyime-keys.json），请使用下方「自定义按键备份 → 导入按键」恢复	Selected file is a "Custom key backup" (.cyime-keys.json); use "Custom key backup → Import keys" below
 所选文件是「跨端备份（JSON）」，请使用下方「跨端备份（JSON） → 导入 JSON」恢复	Selected file is a "Cross-device backup (JSON)"; use "Cross-device backup (JSON) → Import JSON" below
+艺术字水印	Artistic watermark
+把喜欢的字句做成专属艺术字，铺在键盘背景上。水印位于按键下方，不会挡住按键文字。	Turn your favorite words into a bespoke artistic watermark across the keyboard background. It sits behind the keys and never covers the key labels.
+实时预览（当前主题）	Live preview (current theme)
+水印文字	Watermark text
+例如：平安喜乐	e.g. Peace and joy
+最多 20 个字，输入后立即生效	Up to 20 characters; changes apply instantly
+清空文字	Clear text
+显示效果	Display
+显示艺术字水印	Show artistic watermark
+关闭后保留文字，但不在键盘上显示	Keeps your text but hides it on the keyboard
+透明度	Opacity
+0% 完全透明，100% 最明显；默认 25%。	0% is invisible, 100% is strongest; default 25%.

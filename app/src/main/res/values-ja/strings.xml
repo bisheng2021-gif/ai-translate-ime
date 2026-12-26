@@ -30,6 +30,8 @@
     <string name="section_look">外観</string>
     <string name="item_theme_title">テーマと外観</string>
     <string name="item_theme_summary">配色、ガラス、ビジュアルスタイル、キーの文字サイズと隅のヒント</string>
+    <string name="item_watermark_title">アート文字ウォーターマーク</string>
+    <string name="item_watermark_summary">キーボードの背景に表示する文字と透過度を設定</string>
     <string name="status_glass_suffix">%1$s · ガラス</string>
     <string name="item_candidates_title">変換候補</string>
     <string name="item_candidates_summary">文字サイズ、候補の注釈、1 ページの候補数</string>
