@@ -68,7 +68,7 @@ fun KeyboardWatermarkSettingsContent(onBack: () -> Unit) {
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        text = "把喜欢的字句做成专属艺术字，铺在键盘背景上。水印位于按键下方，不会挡住按键文字。",
+                        text = "把喜欢的字句做成一个超大的 45° 艺术字，斜铺在键盘背景上（约占键盘七成面积）。水印位于按键下方，不会挡住按键文字。",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -82,7 +82,7 @@ fun KeyboardWatermarkSettingsContent(onBack: () -> Unit) {
                         isDark = isDark,
                         colorThemeId = schemeId,
                         watermark = watermark.copy(text = textDraft),
-                        modifier = Modifier.fillMaxWidth().height(210.dp).testTag("keyboard-watermark-preview"),
+                        modifier = Modifier.fillMaxWidth().height(280.dp).testTag("keyboard-watermark-preview"),
                     )
                 }
             }

@@ -14,16 +14,46 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.toArgb
 import com.kingzcheung.xime.settings.KeyboardWatermark
-import kotlin.math.hypot
+import kotlin.math.abs
+import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.roundToInt
+import kotlin.math.sin
+import kotlin.math.sqrt
+
+/** 水印字号按这个角度倾斜：逆时针 45°，文字从左下朝右上走。 */
+internal const val KEYBOARD_WATERMARK_ANGLE_DEGREES = -45f
+
+/** 单个艺术字的 45° 外接方形面积占整块键盘面积的目标比例。 */
+internal const val KEYBOARD_WATERMARK_TARGET_AREA = 0.70f
+
+/** 键盘特别宽/特别扁时最多放大到短边的 96%，宁可略小于目标面积也不把字裁掉。 */
+private const val KEYBOARD_WATERMARK_MAX_FIT = 0.96f
+
+/** 排版时先按这个基准字号测量，再按面积目标等比缩放；让公式和字体/设备无关。 */
+private const val WATERMARK_MEASURE_SIZE = 100f
+
+/**
+ * 单个水印的排版结果（单位均为画布像素）。
+ * [fontSizePx] 是用于 [Paint.textSize] 的字号；[boxWidth] * [boxHeight] 是旋转后的外接矩形面积。
+ */
+internal data class KeyboardWatermarkLayout(
+    val fontSizePx: Float,
+    val textWidth: Float,
+    val textHeight: Float,
+    val boxWidth: Float,
+    val boxHeight: Float,
+    val angleDegrees: Float,
+)
 
 /**
  * 在已经画好的键盘背景和按键之间铺一层艺术字水印：[onDrawBehind] 先画水印，随后内容（按键、候选栏）
  * 会盖在上面。合成好的水印只在尺寸 / 文字 / 颜色变化时重新生成，平时每帧只画一张位图，不重新排字。
  *
- * 文字以斜向重复的印花方式铺满键盘；每个字用主题强调色做渐变填充、浅色描边并带轻微投影，
- * 所有颜色都乘上用户设置的透明度，所以调低时只是淡淡一层。
+ * 2026-12-26 用户反馈：只要**一个**大字、不要平铺很多个；字要大，整块 45° 外接方形约占键盘面积 70%，
+ * 逆时针 45° 对齐。因此这里只画一次，字号由 [keyboardWatermarkLayout] 按面积目标计算；
+ * 45° 旋转后外接框是正方形，中心对齐键盘中心。特别扁的键盘按短边 96% 封顶，避免裁字。
+ * 字用主题强调色做渐变填充、浅色描边并带轻微投影，所有颜色都乘上用户设置的透明度。
  */
 fun Modifier.keyboardWatermark(
     watermark: KeyboardWatermark,
@@ -45,6 +75,53 @@ fun Modifier.keyboardWatermark(
         onDrawBehind { if (bitmap != null) drawImage(bitmap) }
     }
 }
+
+/**
+ * 计算单个大字水印的字号和旋转后外接框。字体与绘制用同一套（衬线粗体、微斜、轻微字距）。
+ * 目标面积按旋转后的外接方形计算，所以它在方形/常规比例键盘上正好占约 70% 的面积；
+ * 若按目标会超出键盘（极扁或极窄），则用能完整放下的最大字号。
+ */
+internal fun keyboardWatermarkLayout(width: Float, height: Float, text: String): KeyboardWatermarkLayout? {
+    val displayText = text.trim()
+    if (width <= 0f || height <= 0f || displayText.isEmpty()) return null
+    val measure = watermarkTextPaint(WATERMARK_MEASURE_SIZE)
+    val naturalWidth = measure.measureText(displayText)
+    val metrics = measure.fontMetrics
+    val naturalHeight = metrics.descent - metrics.ascent
+    if (naturalWidth <= 0f || naturalHeight <= 0f) return null
+
+    val angle = Math.toRadians(KEYBOARD_WATERMARK_ANGLE_DEGREES.toDouble())
+    val cosA = abs(cos(angle)).toFloat()
+    val sinA = abs(sin(angle)).toFloat()
+    val boxWidthAtBase = naturalWidth * cosA + naturalHeight * sinA
+    val boxHeightAtBase = naturalWidth * sinA + naturalHeight * cosA
+    val baseArea = boxWidthAtBase * boxHeightAtBase
+    if (baseArea <= 0f) return null
+
+    var scale = sqrt(KEYBOARD_WATERMARK_TARGET_AREA * width * height / baseArea)
+    // 不让字越出卡片；常规比例键盘的目标 70% 在这个上限之内，会得到 70%。
+    val fitScale = min(width * KEYBOARD_WATERMARK_MAX_FIT / boxWidthAtBase,
+        height * KEYBOARD_WATERMARK_MAX_FIT / boxHeightAtBase)
+    if (scale > fitScale) scale = fitScale
+
+    return KeyboardWatermarkLayout(
+        fontSizePx = WATERMARK_MEASURE_SIZE * scale,
+        textWidth = naturalWidth * scale,
+        textHeight = naturalHeight * scale,
+        boxWidth = boxWidthAtBase * scale,
+        boxHeight = boxHeightAtBase * scale,
+        angleDegrees = KEYBOARD_WATERMARK_ANGLE_DEGREES,
+    )
+}
+
+private fun watermarkTextPaint(sizePx: Float): Paint =
+    Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply {
+        typeface = Typeface.create("serif", Typeface.BOLD)
+        style = Paint.Style.FILL
+        textSize = sizePx
+        textSkewX = -0.10f
+        letterSpacing = 0.035f
+    }
 
 /**
  * 生成一张与键盘卡片同尺寸、透明底的 ARGB 水印。抽出给测试和预览复用；
@@ -78,27 +155,10 @@ private fun drawKeyboardWatermark(
     keyTextColor: Color,
     isDark: Boolean,
 ) {
+    val layout = keyboardWatermarkLayout(width, height, text) ?: return
     val alpha = opacity.coerceIn(0f, 1f)
-    val typeface = Typeface.create("serif", Typeface.BOLD)
-    val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply {
-        this.typeface = typeface
-        style = Paint.Style.FILL
-        textSkewX = -0.10f
-        letterSpacing = 0.035f
-    }
-
-    // 取一个足够醒目但不会把字挤到看不见的字号；多字/英文会按宽度缩小来保证完整。
-    val preferred = min(height * 0.31f, width * 0.32f).coerceAtLeast(1f)
-    fillPaint.textSize = preferred
-    val maxTextWidth = width * 0.68f
-    val naturalWidth = fillPaint.measureText(text)
-    if (naturalWidth > maxTextWidth && naturalWidth > 0f) {
-        fillPaint.textSize *= maxTextWidth / naturalWidth
-    }
-    val font = fillPaint.textSize
-    val textWidth = fillPaint.measureText(text)
-    val stepX = textWidth + font * 0.82f
-    val stepY = font * 1.65f
+    val font = layout.fontSizePx
+    val fillPaint = watermarkTextPaint(font)
 
     val highlight = lerp(accentColor, Color.White, if (isDark) 0.44f else 0.30f)
     val deep = lerp(accentColor, keyTextColor, 0.42f)
@@ -130,28 +190,17 @@ private fun drawKeyboardWatermark(
 
     val centerX = width / 2f
     val centerY = height / 2f
-    val diagonal = hypot(width, height)
     val metrics = fillPaint.fontMetrics
     val baselineOffset = -(metrics.ascent + metrics.descent) / 2f
     val shadowOffset = font * 0.055f
+    val x = centerX - layout.textWidth / 2f
+    val baseline = centerY + baselineOffset
 
     canvas.save()
-    canvas.rotate(-9f, centerX, centerY)
-    var row = 0
-    var y = centerY - diagonal / 2f - stepY
-    while (y <= centerY + diagonal / 2f + stepY) {
-        val rowShift = if (row and 1 == 0) 0f else stepX / 2f
-        var x = centerX - diagonal / 2f - stepX + rowShift
-        val rowEnd = centerX + diagonal / 2f + stepX
-        val baseline = y + baselineOffset
-        while (x < rowEnd) {
-            canvas.drawText(text, x, baseline + shadowOffset, shadowPaint)
-            canvas.drawText(text, x, baseline, outlinePaint)
-            canvas.drawText(text, x, baseline, fillPaint)
-            x += stepX
-        }
-        row++
-        y += stepY
-    }
+    // 绕键盘中心逆时针转 45°，单个大字从左下朝右上斜铺在背景上；后面按键会盖在上面。
+    canvas.rotate(layout.angleDegrees, centerX, centerY)
+    canvas.drawText(text, x, baseline + shadowOffset, shadowPaint)
+    canvas.drawText(text, x, baseline, outlinePaint)
+    canvas.drawText(text, x, baseline, fillPaint)
     canvas.restore()
 }
