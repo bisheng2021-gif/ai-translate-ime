@@ -55,7 +55,7 @@ import kotlin.math.abs
 /**
  * Optional floating screen translator.
  *
- * Tapping the ember sprite bubble plays a short happy animation and opens a small menu. The user then chooses to
+ * Tapping the star-sprite pet bubble plays a short happy animation and opens a small menu. The user then chooses to
  * translate the current screen or close this accessibility service. Only the
  * first choice reads the accessibility tree: chat apps use the latest-message
  * heuristic, while other apps read all exposed screen text. Nothing is read or
@@ -136,7 +136,7 @@ class ChatTranslationAccessibilityService : AccessibilityService() {
     private val screenScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     private var bubbleView: FrameLayout? = null
-    private var bubblePetView: EmberPetView? = null
+    private var bubblePetView: StarPetView? = null
     private var bubbleParams: WindowManager.LayoutParams? = null
     private var bubbleShown = false
     private var bubbleMenuView: FrameLayout? = null
@@ -301,7 +301,7 @@ class ChatTranslationAccessibilityService : AccessibilityService() {
             isClickable = false
             isFocusable = false
         }
-        val pet = EmberPetView(this).apply {
+        val pet = StarPetView(this).apply {
             isClickable = true
             isFocusable = false
             // 先做约 0.95 秒的开心动画，播完再打开原来的屏幕翻译菜单。
