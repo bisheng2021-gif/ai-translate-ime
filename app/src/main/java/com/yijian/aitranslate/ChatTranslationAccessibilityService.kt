@@ -55,7 +55,7 @@ import kotlin.math.abs
 /**
  * Optional floating screen translator.
  *
- * Tapping the "译" bubble opens a small menu. The user then chooses to
+ * Tapping the ember sprite bubble plays a short happy animation and opens a small menu. The user then chooses to
  * translate the current screen or close this accessibility service. Only the
  * first choice reads the accessibility tree: chat apps use the latest-message
  * heuristic, while other apps read all exposed screen text. Nothing is read or
@@ -66,7 +66,7 @@ class ChatTranslationAccessibilityService : AccessibilityService() {
         private const val TAG = "ScreenTranslation"
         private const val MAX_TRANSLATE_TEXT_CHARS = 2000
         private const val MAX_TRAVERSED_NODES = 2500
-        private const val BUBBLE_SIZE_DP = 52
+        private const val BUBBLE_SIZE_DP = 60
         private const val READER_OCR_MIN_LETTERS = 500
         /** Other apps can expose only a title plus a fragment of the page; try OCR before treating that as the whole screen. */
         private const val SCREEN_OCR_MIN_LETTERS = 200
@@ -136,6 +136,7 @@ class ChatTranslationAccessibilityService : AccessibilityService() {
     private val screenScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     private var bubbleView: FrameLayout? = null
+    private var bubblePetView: EmberPetView? = null
     private var bubbleParams: WindowManager.LayoutParams? = null
     private var bubbleShown = false
     private var bubbleMenuView: FrameLayout? = null
@@ -300,28 +301,20 @@ class ChatTranslationAccessibilityService : AccessibilityService() {
             isClickable = false
             isFocusable = false
         }
-        val main = TextView(this).apply {
-            text = "译"
-            textSize = 22f
-            setTextColor(Color.WHITE)
-            typeface = Typeface.DEFAULT_BOLD
-            gravity = Gravity.CENTER
-            includeFontPadding = false
-            background = GradientDrawable().apply {
-                shape = GradientDrawable.OVAL
-                orientation = GradientDrawable.Orientation.TL_BR
-                colors = intArrayOf(color("#FF9858"), color("#FF6933"))
-                setStroke(dp(1.5f), color("#FFE0D1"))
-            }
-            contentDescription = "打开屏幕翻译菜单"
+        val pet = EmberPetView(this).apply {
             isClickable = true
             isFocusable = false
-            elevation = dp(8).toFloat()
-            setOnClickListener { showBubbleMenu() }
+            // 先做约 0.95 秒的开心动画，播完再打开原来的屏幕翻译菜单。
+            setOnClickListener {
+                playHappy {
+                    if (!destroyed && !closing && bubbleShown && !bubbleMenuShown) showBubbleMenu()
+                }
+            }
             setOnTouchListener { view, event -> handleBubbleTouch(view, event) }
         }
+        bubblePetView = pet
         root.addView(
-            main,
+            pet,
             FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT)
         )
         return root
@@ -519,6 +512,7 @@ class ChatTranslationAccessibilityService : AccessibilityService() {
                 val dx = (event.rawX - dragStartRawX).toInt()
                 val dy = (event.rawY - dragStartRawY).toInt()
                 if (abs(dx) > touchSlop || abs(dy) > touchSlop) {
+                    if (!dragMoved) bubblePetView?.cancelHappy()
                     dragMoved = true
                 }
                 if (dragMoved) {
@@ -631,7 +625,7 @@ class ChatTranslationAccessibilityService : AccessibilityService() {
         val root = currentApplicationRoot()
         val foregroundPackage = root?.packageName?.toString()
         if (root == null || foregroundPackage == null) {
-            showCardMessage("请先打开一个带有可读文字的页面，再点悬浮球并选择「翻译当前屏幕」。")
+            showCardMessage("请先打开一个带有可读文字的页面，再点小宠物并选择「翻译当前屏幕」。")
             return
         }
         if (!shouldShowBubble(foregroundPackage)) return
@@ -861,7 +855,7 @@ class ChatTranslationAccessibilityService : AccessibilityService() {
                     triedOcr ->
                         "当前屏幕没有读取到可翻译的文字。\n\n已尝试本机截图识字，仍未识别到文字；该页面可能禁止截图，或文字是图片/手绘内容。"
                     chatApp ->
-                        "当前屏幕没有检测到可翻译的消息或文字。\n\n请让文字显示在屏幕上，再点悬浮球并选择「翻译当前屏幕」。"
+                        "当前屏幕没有检测到可翻译的消息或文字。\n\n请让文字显示在屏幕上，再点小宠物并选择「翻译当前屏幕」。"
                     Build.VERSION.SDK_INT < Build.VERSION_CODES.R ->
                         "当前屏幕没有读取到可翻译的文字。\n\n当前 Android 版本不支持离线截图识字（需要 Android 11 及以上）。"
                     else ->
@@ -1133,7 +1127,7 @@ class ChatTranslationAccessibilityService : AccessibilityService() {
 
     private fun refreshCardLanguageLabels() {
         val targetLabel = Languages.label(TranslationConfig.chatTarget(prefs))
-        cardSubtitle?.text = "自动检测 → $targetLabel · 仅在点击悬浮球时读取当前屏幕 · 可上下滑动查看全文"
+        cardSubtitle?.text = "自动检测 → $targetLabel · 仅在点击小宠物时读取当前屏幕 · 可上下滑动查看全文"
         cardOriginalLabel?.text = "原文"
         cardTranslationLabel?.text = "${targetLabel}译文"
     }

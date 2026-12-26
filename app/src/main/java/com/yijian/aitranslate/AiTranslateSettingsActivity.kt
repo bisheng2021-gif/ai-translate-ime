@@ -161,7 +161,7 @@ class AiTranslateSettingsActivity : Activity() {
         val card = card()
         card.addView(sectionTitle("一键翻译语言"))
         card.addView(TextView(this).apply {
-            text = "键盘底部「中→英」和「一键翻译」使用的源语言和目标语言。屏幕翻译悬浮球会自动检测源语言，目标语言在下方单独选择。"
+            text = "键盘底部「中→英」和「一键翻译」使用的源语言和目标语言。屏幕翻译的小精灵会自动检测源语言，目标语言在下方单独选择。"
             textSize = 13f
             setTextColor(muted)
             setLineSpacing(0f, 1.15f)
@@ -321,7 +321,7 @@ class AiTranslateSettingsActivity : Activity() {
         card.addView(sectionTitle("屏幕翻译（无障碍）"))
 
         card.addView(TextView(this).apply {
-            text = "在微信、QQ、WhatsApp、Telegram、Line、短信等聊天软件，以及其他软件中显示「译」悬浮球。点悬浮球打开菜单，选择「翻译当前屏幕」：聊天软件会读取最新一条可见消息，其他软件会读取当前屏幕上的可见文字；自动检测语言并翻译成你选择的目标语言。"
+            text = "在微信、QQ、WhatsApp、Telegram、Line、短信等聊天软件，以及其他软件中显示原创的赤焰小精灵。它待机时会眨眼、摇尾巴；点一下先播放一段开心动画，再打开菜单。选择「翻译当前屏幕」：聊天软件会读取最新一条可见消息，其他软件会读取当前屏幕上的可见文字；自动检测语言并翻译成你选择的目标语言。"
             textSize = 13f
             setTextColor(muted)
             setLineSpacing(0f, 1.15f)
@@ -351,7 +351,7 @@ class AiTranslateSettingsActivity : Activity() {
         card.addView(chatStatusText, topParams(dp(10)))
 
         chatEverywhereSwitch = Switch(this).apply {
-            text = "在所有应用显示悬浮球"
+            text = "在所有应用显示小宠物"
             textSize = 14f
             setTextColor(ink)
             isChecked = prefs.getBoolean(
@@ -367,7 +367,7 @@ class AiTranslateSettingsActivity : Activity() {
         }
         card.addView(chatEverywhereSwitch, topParams(dp(12)))
         card.addView(TextView(this).apply {
-            text = "默认开启：悬浮球会在所有软件中显示，方便直接翻译其他软件上的文字（本应用、系统设置和 System UI 不会显示）。关闭后只在常见聊天软件中显示。"
+            text = "默认开启：小宠物会在所有软件中显示，方便直接翻译其他软件上的文字（本应用、系统设置和 System UI 不会显示）。关闭后只在常见聊天软件中显示。"
             textSize = 12.5f
             setTextColor(muted)
             setLineSpacing(0f, 1.15f)
@@ -392,14 +392,14 @@ class AiTranslateSettingsActivity : Activity() {
         card.addView(buttons, topParams(dp(12)))
 
         card.addView(TextView(this).apply {
-            text = "只有点击悬浮球菜单里的「翻译当前屏幕」时，才会读取当前屏幕里可见的文字；这段文字会发送给你在输入法设置中选择的翻译服务，自动检测源语言并翻译成上面选择的目标语言。无障碍读不到足够文字时（例如部分小说 App 的正文），会尝试在本机对当前屏幕截图做离线识字（Android 11 及以上）；截图不会上传，只有识别出的文字才会发送给翻译服务。不会自动读取、保存或上传内容。"
+            text = "只有点击小宠物菜单里的「翻译当前屏幕」时，才会读取当前屏幕里可见的文字；这段文字会发送给你在输入法设置中选择的翻译服务，自动检测源语言并翻译成上面选择的目标语言。无障碍读不到足够文字时（例如部分小说 App 的正文），会尝试在本机对当前屏幕截图做离线识字（Android 11 及以上）；截图不会上传，只有识别出的文字才会发送给翻译服务。不会自动读取、保存或上传内容。"
             textSize = 12.5f
             setTextColor(muted)
             setLineSpacing(0f, 1.15f)
         }, topParams(dp(12)))
 
         card.addView(TextView(this).apply {
-            text = "点一下悬浮球会先打开菜单：选择「翻译当前屏幕」开始翻译，选择「关闭无障碍服务」会直接关闭这个无障碍服务；关闭后可在系统设置的无障碍里重新开启。"
+            text = "点一下小精灵会先播放开心动画，再打开菜单：选择「翻译当前屏幕」开始翻译，选择「关闭无障碍服务」会直接关闭这个无障碍服务；关闭后可在系统设置的无障碍里重新开启。"
             textSize = 12f
             setTextColor(warning)
             setLineSpacing(0f, 1.15f)
@@ -429,11 +429,11 @@ class AiTranslateSettingsActivity : Activity() {
         )
         when {
             enabled && everywhere -> {
-                chatStatusText.text = "✓ 屏幕翻译已开启；悬浮球会在所有应用显示（本应用、系统设置和 System UI 除外）。"
+                chatStatusText.text = "✓ 屏幕翻译已开启；小宠物会在所有应用显示（本应用、系统设置和 System UI 除外）。"
                 chatStatusText.setTextColor(successText)
             }
             enabled -> {
-                chatStatusText.text = "✓ 屏幕翻译已开启；悬浮球只在常见聊天软件显示。打开「在所有应用显示悬浮球」后，也可以翻译其他软件上的文字。"
+                chatStatusText.text = "✓ 屏幕翻译已开启；小宠物只在常见聊天软件显示。打开「在所有应用显示小宠物」后，也可以翻译其他软件上的文字。"
                 chatStatusText.setTextColor(successText)
             }
             else -> {
@@ -453,8 +453,8 @@ class AiTranslateSettingsActivity : Activity() {
             .setTitle("开启屏幕翻译")
             .setMessage(
                 "「屏幕翻译」需要开启无障碍服务。\n\n" +
-                    "开启后，AI翻译输入法会在你进入其他应用时显示一个「译」悬浮球（本应用、系统设置和 System UI 除外）。只有你点悬浮球并选择「翻译当前屏幕」时，才会读取当前屏幕上的可见文字：聊天软件会优先读取最新一条消息，其他软件会读取屏幕上的可读文字。这段文字会发送给你选择的翻译服务，自动检测源语言并翻译成上面选择的目标语言。不会在后台自动读取、保存或上传屏幕内容。\n\n" +
-                    "点悬浮球会先打开菜单；菜单中的「关闭无障碍服务」可以直接关闭这个无障碍服务，之后可在系统设置的无障碍里重新开启。\n\n" +
+                    "开启后，AI翻译输入法会在你进入其他应用时显示一个赤焰小精灵（本应用、系统设置和 System UI 除外）。只有你点小宠物并选择「翻译当前屏幕」时，才会读取当前屏幕上的可见文字：聊天软件会优先读取最新一条消息，其他软件会读取屏幕上的可读文字。这段文字会发送给你选择的翻译服务，自动检测源语言并翻译成上面选择的目标语言。不会在后台自动读取、保存或上传屏幕内容。\n\n" +
+                    "点小精灵会先播放开心动画，再打开菜单；菜单中的「关闭无障碍服务」可以直接关闭这个无障碍服务，之后可在系统设置的无障碍里重新开启。\n\n" +
                     "如果无障碍无法提供足够的可见文字（例如部分小说 App 不把正文暴露给无障碍），会只在您点「翻译当前屏幕」后，在本机对当前屏幕截图做离线 OCR（Android 11 及以上）。截图不会上传，只有识别出的文字会发送到您选择的翻译服务。\n\n" +
                     "如果通过 APK 直接安装，Android 13 及以上可能还需要先在系统应用信息里允许「受限设置」，才能开启无障碍服务。"
             )
@@ -480,9 +480,9 @@ class AiTranslateSettingsActivity : Activity() {
             .setTitle("屏幕翻译使用说明")
             .setMessage(
                 "1. 点「开启无障碍服务」，在系统设置 → 无障碍中启用「AI翻译输入法 · 屏幕翻译」。\n\n" +
-                    "2. 打开聊天软件或其他软件；界面里会出现可拖动的「译」悬浮球。\n\n" +
-                    "3. 点一下悬浮球打开菜单，选择「翻译当前屏幕」。聊天软件会读取最靠下的一条可见消息（优先左侧、通常是对方的消息）；其他软件会读取当前屏幕上的可读文字。源语言会自动检测，再翻译成你在设置里选的目标语言。文字较多时会自动分批并行翻译，重复内容会优先使用缓存。\n\n" +
-                    "4. 点「复制译文」可复制译文；点结果卡片上的「收起」结束本次查看。要关闭无障碍服务，点悬浮球 → 菜单里的「关闭无障碍服务」。\n\n" +
+                    "2. 打开聊天软件或其他软件；界面里会出现可拖动的赤焰小精灵。\n\n" +
+                    "3. 点一下小宠物打开菜单，选择「翻译当前屏幕」。聊天软件会读取最靠下的一条可见消息（优先左侧、通常是对方的消息）；其他软件会读取当前屏幕上的可读文字。源语言会自动检测，再翻译成你在设置里选的目标语言。文字较多时会自动分批并行翻译，重复内容会优先使用缓存。\n\n" +
+                    "4. 点「复制译文」可复制译文；点结果卡片上的「收起」结束本次查看。要关闭无障碍服务，点小宠物 → 菜单里的「关闭无障碍服务」。\n\n" +
                     "5. 如果无障碍暴露的文字太少，会尝试在本机把当前屏幕截图做离线 OCR（Android 11 及以上；QQ 阅读等阅读 App 尤其会用这条备用路径）。截图只在本机处理、不上传，只发送识别出的文字。若页面禁止截图，或正文是图片、游戏、未暴露文字的自绘界面，仍可能读不到。它不能读取聊天历史或后台消息。\n\n" +
                     "6. 如果找不到「AI翻译输入法 · 屏幕翻译」，请重启无障碍设置页面；Android 13 及以上直接安装 APK 时，可能需要先在系统应用信息里允许「受限设置」。"
             )
@@ -494,13 +494,13 @@ class AiTranslateSettingsActivity : Activity() {
         val card = card()
         card.addView(sectionTitle("说明"))
         card.addView(TextView(this).apply {
-            text = "· 一键翻译语言：在上方「一键翻译语言」中选择键盘底部「中→英」和「一键翻译」的源语言和目标语言；屏幕悬浮球自动检测源语言，目标语言在「屏幕翻译」里选择。\n" +
+            text = "· 一键翻译语言：在上方「一键翻译语言」中选择键盘底部「中→英」和「一键翻译」的源语言和目标语言；屏幕翻译的小精灵会自动检测源语言，目标语言在「屏幕翻译」里选择。\n" +
                 "· 一键翻译：点键盘底部的「一键翻译」（或键盘工具栏里的快捷按钮），读取当前应用输入框里的文字并替换为译文。\n" +
-                "· 屏幕翻译：点悬浮球打开菜单，再点「翻译当前屏幕」。悬浮球默认在所有应用显示；关闭「在所有应用显示悬浮球」后只会在常见聊天软件中出现。无障碍读不到足够文字时，会在本机尝试截图 OCR（Android 11 及以上）。\n" +
+                "· 屏幕翻译：点小宠物打开菜单，再点「翻译当前屏幕」。小宠物默认在所有应用显示；关闭「在所有应用显示小宠物」后只会在常见聊天软件中出现。无障碍读不到足够文字时，会在本机尝试截图 OCR（Android 11 及以上）。\n" +
                 "· 免费在线：无需配置，先尝试 Bing；不可用时自动尝试 Google、MyMemory。\n" +
                 "· Google：适合可以访问 Google 的网络环境；MyMemory：免费额度有限。\n" +
                 "· AI：翻译更自然，适合日常聊天；需要填写 API Key。\n" +
-                "· 只有点击「一键翻译」或悬浮球菜单里的「翻译当前屏幕」时，文字才会发往所选翻译服务；屏幕翻译会读取无障碍可见文字，读不到时在本机截图 OCR，截图不会上传。"
+                "· 只有点击「一键翻译」或小宠物菜单里的「翻译当前屏幕」时，文字才会发往所选翻译服务；屏幕翻译会读取无障碍可见文字，读不到时在本机截图 OCR，截图不会上传。"
             textSize = 13f
             setTextColor(muted)
             setLineSpacing(0f, 1.25f)

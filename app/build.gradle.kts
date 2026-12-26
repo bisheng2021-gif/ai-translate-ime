@@ -118,8 +118,8 @@ android {
         minSdk = libs.versions.androidMinSdk.get().toInt()
         targetSdk = libs.versions.androidTargetSdk.get().toInt()
         // 这是独立的新应用包，不复用 CyIME 官方版本号。
-versionCode = 12
-versionName = "1.4.7"
+versionCode = 13
+versionName = "1.4.8"
 
 
         // Isolated Compose rendering on a local x86 emulator; ordinary device tests keep the full app.

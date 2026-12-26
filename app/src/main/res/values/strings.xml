@@ -75,7 +75,7 @@
     <string name="call_caption_service_label">AI翻译输入法 通话字幕</string>
     <string name="call_caption_service_description">打电话、微信语音或视频时，在屏幕底部自动显示对方说的话（字幕），挂断后自动消失。需要开免提或外放。声音只在本机识别，不录音、不上传，也不读取屏幕内容。</string>
     <string name="chat_translation_service_label">AI翻译输入法 · 屏幕翻译</string>
-    <string name="chat_translation_service_description">在应用界面显示「译」悬浮球。点悬浮球打开菜单，选择「翻译当前屏幕」才会读取：聊天软件优先读取最新一条可见消息，其他软件读取当前屏幕上的可见文字；无障碍文字不足时（如部分阅读 App 的正文），仅在本机对当前屏幕截图做离线 OCR（Android 11 及以上），截图不上传，只发送识别出的文字。自动检测语言并翻译成设置的目标语言。菜单中的「关闭无障碍服务」可关闭服务。只有点击时才会读取，不读取聊天历史、后台消息或输入内容。</string>
+    <string name="chat_translation_service_description">在应用界面显示原创的赤焰小精灵。它会眨眼、摇尾巴，点一下先播放开心动画再打开菜单，选择「翻译当前屏幕」才会读取：聊天软件优先读取最新一条可见消息，其他软件读取当前屏幕上的可见文字；无障碍文字不足时（如部分阅读 App 的正文），仅在本机对当前屏幕截图做离线 OCR（Android 11 及以上），截图不上传，只发送识别出的文字。自动检测语言并翻译成设置的目标语言。菜单中的「关闭无障碍服务」可关闭服务。只有点击时才会读取，不读取聊天历史、后台消息或输入内容。</string>
     <string name="section_ai_translate">AI 翻译</string>
     <string name="item_ai_translate_title">翻译与屏幕</string>
     <string name="item_ai_translate_summary">一键翻译、翻译语言、屏幕翻译和翻译服务设置</string>
