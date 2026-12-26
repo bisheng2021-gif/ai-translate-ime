@@ -321,7 +321,7 @@ class AiTranslateSettingsActivity : Activity() {
         card.addView(sectionTitle("屏幕翻译（无障碍）"))
 
         card.addView(TextView(this).apply {
-            text = "在微信、QQ、WhatsApp、Telegram、Line、短信等聊天软件，以及其他软件中显示原创的星语小精灵。它待机时会眨眼、摇尾巴；点一下先播放一段开心动画，再打开菜单。选择「翻译当前屏幕」：聊天软件会读取最新一条可见消息，其他软件会读取当前屏幕上的可见文字；自动检测语言并翻译成你选择的目标语言。"
+            text = "在微信、QQ、WhatsApp、Telegram、Line、短信等聊天软件，以及其他软件中显示原创的星语小精灵。它会自动循环待机摇尾、撒娇、坐下摇尾巴、安睡呼吸和开心跳跃；点一下会立即播放一段开心跳跃，再打开菜单。选择「翻译当前屏幕」：聊天软件会读取最新一条可见消息，其他软件会读取当前屏幕上的可见文字；自动检测语言并翻译成你选择的目标语言。"
             textSize = 13f
             setTextColor(muted)
             setLineSpacing(0f, 1.15f)

@@ -26,47 +26,57 @@ class StarPetRenderTest {
     private val app: Application = ApplicationProvider.getApplicationContext()
     private val frames: StarPetFrames by lazy { StarPetFrames.load(app) }
 
-    @Test fun rendersProvidedStarSpriteWithBlueAndPinkDetailsAndNoBottomCaption() {
-        val bitmap = frame(300, 300, idlePhase = 0f, blink = 0f, happy = 0f)
-        assertEquals("四角应保持圆角透明", 0, Color.alpha(bitmap.getPixel(0, 0)))
-        assertTrue("中心应画出小精灵的白色身体", Color.alpha(bitmap.getPixel(150, 150)) == 255)
-        assertTrue("应有蓝色耳朵/星尾/肚皮", count(bitmap) { r, g, b, a ->
+    @Test fun loadsFiveTransparent512FramesWithNoBackgroundCorners() {
+        val all = listOf(frames.idle, frames.cuddle, frames.sit, frames.sleep, frames.happy)
+        for (bitmap in all) {
+            assertEquals(512, bitmap.width)
+            assertEquals(512, bitmap.height)
+            assertEquals("四角应是完全透明的，不能再有白色卡片背景", 0, Color.alpha(bitmap.getPixel(0, 0)))
+            assertEquals(0, Color.alpha(bitmap.getPixel(511, 511)))
+        }
+        val idle = frame(300, 300, cyclePhase = 0.1f, happy = 0f)
+        assertTrue("应画出白色身体和蓝色细节", count(idle) { r, g, b, a ->
             a > 160 && b > 170 && b > r + 35
-        } > 800)
-        assertTrue("应有粉色脸颊", count(bitmap) { r, g, b, a ->
-            a > 160 && r > 230 && g in 120..220 && b > 150 && r > g + 25
-        } > 200)
-        assertTrue("应有深色描边", count(bitmap) { r, g, b, a ->
-            a > 160 && r < 100 && g < 90 && b < 100
+        } > 500)
+        assertTrue("应有粉色腮红", count(idle) { r, g, b, a ->
+            a > 160 && r > 230 && g in 120..225 && b > 140 && r > g + 25
         } > 100)
-        // 四张为 512×512 的圆角图，保持用户图稿的尺寸且不含标题/说明/水印区域。
-        assertEquals(512, frames.idle.width)
-        assertEquals(512, frames.idle.height)
-        assertEquals(0, Color.alpha(frames.idle.getPixel(0, 0)))
-        assertEquals(0, Color.alpha(frames.hearts.getPixel(0, 0)))
     }
 
-    @Test fun blinkJumpAndHeartsFramesAreVisiblyDifferent() {
-        val idle = frame(300, 300, idlePhase = 0f, blink = 0f, happy = 0f)
-        val blink = frame(300, 300, idlePhase = 0f, blink = 1f, happy = 0f)
-        val jump = frame(300, 300, idlePhase = 0f, blink = 0f, happy = 0.30f)
-        val hearts = frame(300, 300, idlePhase = 0f, blink = 0f, happy = 0.75f)
-        assertTrue("眨眼图应和待机明显不同", diff(idle, blink) > 100)
-        assertTrue("点击时切到跳起来的开心图", diff(idle, jump) > 3000)
-        assertTrue("后半段应切到冒爱心图", diff(jump, hearts) > 500)
-        val idlePink = pinkCount(idle)
-        val heartsPink = pinkCount(hearts)
-        assertTrue("冒爱心帧的粉色应明显更多：$idlePink -> $heartsPink", heartsPink > idlePink + 200)
+    @Test fun autoCycleUsesAllFivePosesAndReturnsToIdle() {
+        assertEquals(StarPose.IDLE, StarPetRenderer.poseAt(0.05f))
+        assertEquals(StarPose.CUDDLE, StarPetRenderer.poseAt(0.33f))
+        assertEquals(StarPose.SIT, StarPetRenderer.poseAt(0.45f))
+        assertEquals(StarPose.SLEEP, StarPetRenderer.poseAt(0.65f))
+        assertEquals(StarPose.HAPPY, StarPetRenderer.poseAt(0.83f))
+        assertEquals(StarPose.IDLE, StarPetRenderer.poseAt(0.95f))
+        assertEquals(StarPose.IDLE, StarPetRenderer.poseAt(1.05f))
     }
 
-    @Test fun blinkHappensBrieflyInsideEachIdleCycle() {
-        assertEquals(0f, StarPetRenderer.blinkAmount(0.5f), 0f)
-        assertEquals(0f, StarPetRenderer.blinkAmount(0.97f), 0f)
-        assertTrue(StarPetRenderer.blinkAmount(0.922f) > 0.9f)
-        assertTrue(StarPetRenderer.blinkAmount(0.95f) < 0.1f)
+    @Test fun fivePosesRenderDistinctFramesAndClickOverridesWithHappy() {
+        val idle = frame(300, 300, 0.10f, 0f)
+        val cuddle = frame(300, 300, 0.33f, 0f)
+        val sit = frame(300, 300, 0.45f, 0f)
+        val sleep = frame(300, 300, 0.65f, 0f)
+        val autoHappy = frame(300, 300, 0.83f, 0f)
+        val clickHappy = frame(300, 300, 0.10f, 0.50f)
+        assertTrue("待机和撒娇应是两个姿态", diff(idle, cuddle) > 1000)
+        assertTrue("坐下来的新姿态应与待机不同", diff(idle, sit) > 1000)
+        assertTrue("睡觉姿态应明显不同", diff(idle, sleep) > 3000)
+        assertTrue("开心跳跃姿态应明显不同", diff(idle, autoHappy) > 3000)
+        assertTrue("点击时应切到开心跳跃", diff(idle, clickHappy) > 3000)
     }
 
-    @Test fun happyAnimationFinishesAndCallsBackOnlyOnce() {
+    @Test fun sittingSwingsAndSleepingBreathes() {
+        val sitA = frame(300, 300, 0.40f, 0f)
+        val sitB = frame(300, 300, 0.42f, 0f)
+        assertTrue("坐下段应有摇尾巴的摇摆帧", diff(sitA, sitB) > 100)
+        val sleepA = frame(300, 300, 0.58f, 0f)
+        val sleepB = frame(300, 300, 0.70f, 0f)
+        assertTrue("睡觉段应缓慢呼吸", diff(sleepA, sleepB) > 50)
+    }
+
+    @Test fun clickHappyAnimationFinishesAndCallsBackOnlyOnce() {
         assertEquals(950L, StarPetRenderer.HAPPY_DURATION_MS)
         val view = StarPetView(app)
         var callbacks = 0
@@ -79,15 +89,19 @@ class StarPetRenderTest {
 
     @Test fun optionalVisualQaExport() {
         val out = System.getenv("CYIME_STAR_QA_OUT") ?: return
-        val names = listOf(
-            "star-idle.png" to Triple(0f, 0f, 0f),
-            "star-blink.png" to Triple(0f, 1f, 0f),
-            "star-jump.png" to Triple(0f, 0f, 0.30f),
-            "star-hearts.png" to Triple(0f, 0f, 0.75f),
+        val phases = listOf(
+            "star-idle.png" to 0.08f,
+            "star-cuddle.png" to 0.33f,
+            "star-sit-a.png" to 0.405f,
+            "star-sit-b.png" to 0.425f,
+            "star-sleep.png" to 0.65f,
+            "star-happy.png" to 0.83f,
+            "star-click-happy.png" to -1f,
         )
         File(out).mkdirs()
-        for ((name, values) in names) {
-            val bitmap = frame(512, 512, values.first, values.second, values.third, backdrop = true)
+        for ((name, phase) in phases) {
+            val bitmap = if (phase < 0f) frame(512, 512, 0.1f, 0.5f, backdrop = true)
+            else frame(512, 512, phase, 0f, backdrop = true)
             File(out, name).outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
         }
     }
@@ -95,20 +109,15 @@ class StarPetRenderTest {
     private fun frame(
         width: Int,
         height: Int,
-        idlePhase: Float,
-        blink: Float,
+        cyclePhase: Float,
         happy: Float,
         backdrop: Boolean = false,
     ): Bitmap {
         val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
         if (backdrop) canvas.drawColor(Color.rgb(238, 244, 251))
-        StarPetRenderer.draw(canvas, width.toFloat(), height.toFloat(), idlePhase, blink, happy, frames)
+        StarPetRenderer.draw(canvas, width.toFloat(), height.toFloat(), cyclePhase, happy, frames)
         return bitmap
-    }
-
-    private fun pinkCount(bitmap: Bitmap): Int = count(bitmap) { r, g, b, a ->
-        a > 160 && r > 225 && g in 80..225 && b in 130..235 && r > g + 25
     }
 
     private inline fun count(bitmap: Bitmap, predicate: (Int, Int, Int, Int) -> Boolean): Int {

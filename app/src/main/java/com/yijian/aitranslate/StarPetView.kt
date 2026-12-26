@@ -7,8 +7,11 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.RectF
+import android.graphics.Typeface
 import android.view.View
 import android.view.animation.LinearInterpolator
 import kotlin.math.PI
@@ -17,24 +20,22 @@ import kotlin.math.min
 import kotlin.math.sin
 
 /**
- * 无障碍屏幕翻译悬浮宠物：用户提供的原创「星语小精灵」四姿态图。
+ * 无障碍屏幕翻译悬浮宠物：用户提供的原创「星语小精灵」五姿态图。
  *
- * 待机时在待机/眨眼两张图之间切换并轻轻摇摆；点一下先播放约 0.95 秒的
- * 「开心跳起来 → 冒爱心」动画，动画结束后由 [onHappyFinished] 通知服务
- * 打开原来的屏幕翻译菜单。
+ * 透明度图从原图裁出并经 AI 蒙版去掉背景、水平线和「豆包AI生成」水印；只保留宠物。
+ * 待机时自动循环五个状态：待机 → 撒娇 → 坐下摇尾巴 → 睡觉 → 开心；点一下会
+ * 立即播放约 0.95 秒的开心跳跃，播完由 [onHappyFinished] 通知服务打开原菜单。
  *
- * 四张图是用户提供的图稿裁出来的圆角小卡片（图片下方的标题、说明和
- * 「豆包AI生成」水印都在裁切范围外，没有进入 APK）。只在悬浮窗显示期间
- * 运行动画，移除悬浮窗就停止。
+ * 只在悬浮窗显示期间运行动画，移除悬浮窗就停止；没有新增权限、网络或第三方依赖。
  */
 internal class StarPetView(context: Context) : View(context) {
-    /** 开心动画正常播放完才回调；被移除/拖动取消时不回调。 */
+    /** 点击的开心动画正常播放完才回调；被移除/拖动取消时不回调。 */
     var onHappyFinished: (() -> Unit)? = null
 
     private val frames = StarPetFrames.load(context.applicationContext)
-    private var idleAnimator: ValueAnimator? = null
+    private var cycleAnimator: ValueAnimator? = null
     private var happyAnimator: ValueAnimator? = null
-    private var idlePhase = 0f
+    private var cyclePhase = 0f
     private var happyProgress = 0f
 
     init {
@@ -46,11 +47,11 @@ internal class StarPetView(context: Context) : View(context) {
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
-        startIdle()
+        startCycle()
     }
 
     override fun onDetachedFromWindow() {
-        stopIdle()
+        stopCycle()
         cancelHappy()
         super.onDetachedFromWindow()
     }
@@ -60,36 +61,35 @@ internal class StarPetView(context: Context) : View(context) {
             canvas = canvas,
             width = width.toFloat(),
             height = height.toFloat(),
-            idlePhase = idlePhase,
-            blink = StarPetRenderer.blinkAmount(idlePhase),
+            cyclePhase = cyclePhase,
             happy = happyProgress,
             frames = frames,
         )
     }
 
-    private fun startIdle() {
-        if (idleAnimator?.isStarted == true) return
-        idleAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
-            duration = StarPetRenderer.IDLE_CYCLE_MS
+    private fun startCycle() {
+        if (cycleAnimator?.isStarted == true) return
+        cycleAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = StarPetRenderer.CYCLE_MS
             repeatCount = ValueAnimator.INFINITE
             repeatMode = ValueAnimator.RESTART
             interpolator = LinearInterpolator()
             addUpdateListener {
-                idlePhase = it.animatedValue as Float
+                cyclePhase = it.animatedValue as Float
                 invalidate()
             }
             start()
         }
     }
 
-    private fun stopIdle() {
-        idleAnimator?.cancel()
-        idleAnimator = null
-        idlePhase = 0f
+    private fun stopCycle() {
+        cycleAnimator?.cancel()
+        cycleAnimator = null
+        cyclePhase = 0f
     }
 
     /**
-     * 播放一次开心动画。动画已经在本轮播放时返回 false，不重复排队。
+     * 播放一次点击的开心跳跃。动画已经在本轮播放时返回 false，不重复排队。
      * [onFinished] 只会被正常播放完触发，不会在移除悬浮窗/拖动取消后误开菜单。
      */
     fun playHappy(onFinished: (() -> Unit)? = null): Boolean {
@@ -126,7 +126,7 @@ internal class StarPetView(context: Context) : View(context) {
         return true
     }
 
-    /** 拖动/移除时取消正在播放的开心动画，并清掉菜单回调。 */
+    /** 拖动/移除时取消正在播放的点击动画，并清掉菜单回调。 */
     fun cancelHappy() {
         val animator = happyAnimator
         happyAnimator = null
@@ -137,12 +137,13 @@ internal class StarPetView(context: Context) : View(context) {
     }
 }
 
-/** 四张 512×512 圆角图：待机、眨眼、跳起来、冒爱心。 */
+/** 五张 512×512 透明图：待机、撒娇、坐下摇尾、睡觉、开心。 */
 internal data class StarPetFrames(
     val idle: Bitmap,
-    val blink: Bitmap,
-    val jump: Bitmap,
-    val hearts: Bitmap,
+    val cuddle: Bitmap,
+    val sit: Bitmap,
+    val sleep: Bitmap,
+    val happy: Bitmap,
 ) {
     companion object {
         fun load(context: Context): StarPetFrames {
@@ -152,87 +153,213 @@ internal data class StarPetFrames(
                 }
             return StarPetFrames(
                 idle = asset("star_idle.png"),
-                blink = asset("star_blink.png"),
-                jump = asset("star_jump.png"),
-                hearts = asset("star_hearts.png"),
+                cuddle = asset("star_cuddle.png"),
+                sit = asset("star_sit.png"),
+                sleep = asset("star_sleep.png"),
+                happy = asset("star_happy.png"),
             )
         }
     }
 }
 
+/** 自动循环里当前展示的姿态。 */
+internal enum class StarPose { IDLE, CUDDLE, SIT, SLEEP, HAPPY }
+
 /**
- * 星语小精灵的逐帧画法：四张图共用 100×100 的绘图坐标，缩放/旋转时保持
- * 各姿态对齐。待机每 4 秒收一次眼；点击约 0.95 秒内完成「跳起来 → 冒爱心」。
+ * 星语小精灵的逐帧画法：五张透明图共用 100×100 的绘图坐标，缩放、摇摆时保持
+ * 各姿态对齐。待机时会自动循环五态；点一下会立即播放一次跳跃。
  */
 internal object StarPetRenderer {
-    const val IDLE_CYCLE_MS = 4_000L
+    const val CYCLE_MS = 12_000L
     const val HAPPY_DURATION_MS = 950L
 
-    private const val CONTENT_MARGIN = 112f
+    private const val MARGIN = 112f
+    private const val IDLE_A_END = 0.28f
+    private const val CUDDLE_END = 0.38f
+    private const val SIT_END = 0.52f
+    private const val SLEEP_END = 0.78f
+    private const val HAPPY_END = 0.88f
+
     private val destination = RectF(0f, 0f, 100f, 100f)
     private val drawPaint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
+    private val effectPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.FILL
+    }
+    private val zPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        typeface = Typeface.create("sans-serif", Typeface.BOLD)
+        textSize = 15f
+        textAlign = Paint.Align.CENTER
+    }
+    private val zShadowPaint = Paint(zPaint).apply {
+        color = Color.argb(90, 62, 111, 158)
+    }
 
-    /**
-     * 在 idlePhase 的循环里安排一次快速眨眼：90%–94.5% 为闭眼过程（约 180ms）。
-     * 返回 0=完全睁开，1=完全闭上（渲染时用用户提供的眨眼姿态图）。
-     */
-    fun blinkAmount(idlePhase: Float): Float {
-        val phase = idlePhase - floor(idlePhase)
+    /** 自动循环的姿态分段，仅用于绘制和测试。 */
+    fun poseAt(cyclePhase: Float): StarPose {
+        val phase = cyclePhase - floor(cyclePhase)
         return when {
-            phase < 0.900f || phase >= 0.945f -> 0f
-            phase < 0.915f -> (phase - 0.900f) / 0.015f
-            phase < 0.930f -> 1f
-            else -> 1f - (phase - 0.930f) / 0.015f
+            phase < IDLE_A_END -> StarPose.IDLE
+            phase < CUDDLE_END -> StarPose.CUDDLE
+            phase < SIT_END -> StarPose.SIT
+            phase < SLEEP_END -> StarPose.SLEEP
+            phase < HAPPY_END -> StarPose.HAPPY
+            else -> StarPose.IDLE
         }
     }
 
-    /** 画一帧完整的小精灵。happy 0..1 是点击开心动画的进度。 */
+    /** 画一帧完整的小精灵。happy 0..1 是点击后立即播放的开心跳跃进度。 */
     fun draw(
         canvas: Canvas,
         width: Float,
         height: Float,
-        idlePhase: Float,
-        blink: Float,
+        cyclePhase: Float,
         happy: Float,
         frames: StarPetFrames,
     ) {
         if (width <= 0f || height <= 0f) return
-        // 留出 6% 余量，轻轻摇摆/跳起来时圆角卡片的边缘不会被悬浮窗裁掉。
-        val scale = min(width, height) / CONTENT_MARGIN
+        val scale = min(width, height) / MARGIN
         val offsetX = (width - 100f * scale) / 2f
         val offsetY = (height - 100f * scale) / 2f
-        val h = happy.coerceIn(0f, 1f)
         val twoPi = (2.0 * PI).toFloat()
 
         canvas.save()
         canvas.translate(offsetX, offsetY)
         canvas.scale(scale, scale)
 
-        if (h <= 0f) {
-            val idleSway = sin(idlePhase * twoPi) * 2.3f
-            val idleBob = sin(idlePhase * twoPi) * 0.35f
-            drawFrame(canvas, if (blink > 0.5f) frames.blink else frames.idle, x = 0f, y = idleBob, angle = idleSway)
-        } else if (h < 0.10f) {
-            drawFrame(canvas, frames.idle, x = 0f, y = 0f, angle = 0f)
-        } else if (h < 0.52f) {
-            val p = ((h - 0.10f) / 0.42f).coerceIn(0f, 1f)
-            val lift = sin(PI.toFloat() * p) * 1.2f
-            drawFrame(canvas, frames.jump, x = 0f, y = -lift, angle = sin(p * twoPi) * 2.2f)
-        } else if (h < 0.94f) {
-            val p = ((h - 0.52f) / 0.42f).coerceIn(0f, 1f)
-            val bob = sin(p * twoPi) * 0.8f
-            drawFrame(canvas, frames.hearts, x = 0f, y = bob, angle = sin(p * twoPi) * 1.6f)
-        } else {
-            drawFrame(canvas, frames.idle, x = 0f, y = 0f, angle = 0f)
+        val click = happy.coerceIn(0f, 1f)
+        if (click > 0f) {
+            val lift = sin(PI.toFloat() * click) * 3.0f
+            drawFrame(canvas, frames.happy, y = -lift, angle = sin(click * twoPi * 2f) * 2.4f)
+            drawHappyHearts(canvas, click)
+            drawHappySparkles(canvas, click)
+            canvas.restore()
+            return
+        }
+
+        val phase = cyclePhase - floor(cyclePhase)
+        when {
+            phase < IDLE_A_END -> {
+                val t = phase / IDLE_A_END
+                drawIdle(canvas, frames, t, twoPi)
+            }
+            phase < CUDDLE_END -> {
+                val t = (phase - IDLE_A_END) / (CUDDLE_END - IDLE_A_END)
+                drawFrame(canvas, frames.cuddle, y = -sin(PI.toFloat() * t) * 0.6f,
+                    angle = sin(t * twoPi) * 1.3f)
+                drawCuddleHearts(canvas, t)
+            }
+            phase < SIT_END -> {
+                val t = (phase - CUDDLE_END) / (SIT_END - CUDDLE_END)
+                // Sit with both feet out, and wag the whole tail/pose three times before settling.
+                drawFrame(canvas, frames.sit, y = sin(t * twoPi * 3f) * 0.35f,
+                    angle = sin(t * twoPi * 3f) * 3.1f, pivotX = 50f, pivotY = 92f)
+            }
+            phase < SLEEP_END -> {
+                val t = (phase - SIT_END) / (SLEEP_END - SIT_END)
+                val breath = sin(t * twoPi)
+                drawFrame(canvas, frames.sleep, y = breath * 0.25f, angle = 0f,
+                    pivotX = 50f, pivotY = 92f, sx = 1f + breath * 0.007f, sy = 1f + breath * 0.014f)
+                drawSleepZ(canvas, t, twoPi)
+            }
+            phase < HAPPY_END -> {
+                val t = (phase - SLEEP_END) / (HAPPY_END - SLEEP_END)
+                val lift = sin(PI.toFloat() * t) * 1.8f
+                drawFrame(canvas, frames.happy, y = -lift, angle = sin(t * twoPi) * 1.8f)
+                drawHappyHearts(canvas, t)
+                drawHappySparkles(canvas, t)
+            }
+            else -> {
+                val t = (phase - HAPPY_END) / (1f - HAPPY_END)
+                drawIdle(canvas, frames, t, twoPi)
+            }
         }
         canvas.restore()
     }
 
-    private fun drawFrame(canvas: Canvas, bitmap: Bitmap, x: Float, y: Float, angle: Float) {
+    private fun drawIdle(canvas: Canvas, frames: StarPetFrames, t: Float, twoPi: Float) {
+        drawFrame(
+            canvas = canvas,
+            bitmap = frames.idle,
+            y = sin(t * twoPi) * 0.3f,
+            angle = sin(t * twoPi) * 2.1f,
+        )
+    }
+
+    private fun drawFrame(
+        canvas: Canvas,
+        bitmap: Bitmap,
+        x: Float = 0f,
+        y: Float = 0f,
+        angle: Float = 0f,
+        pivotX: Float = 50f,
+        pivotY: Float = 55f,
+        sx: Float = 1f,
+        sy: Float = 1f,
+    ) {
         canvas.save()
         canvas.translate(x, y)
-        canvas.rotate(angle, 50f, 55f)
+        if (sx != 1f || sy != 1f) canvas.scale(sx, sy, pivotX, pivotY)
+        canvas.rotate(angle, pivotX, pivotY)
         canvas.drawBitmap(bitmap, null, destination, drawPaint)
         canvas.restore()
+    }
+
+    private fun drawCuddleHearts(canvas: Canvas, t: Float) {
+        val alpha = (0.48f + 0.52f * sin(PI.toFloat() * t)).coerceIn(0f, 1f)
+        drawHeart(canvas, 78.5f, 17.5f - t * 1.4f, 4.2f, 0xFFFF7DA3.toInt(), alpha)
+        drawHeart(canvas, 86.5f, 26.5f - t * 1.0f, 3.0f, 0xFFFFC08B.toInt(), alpha * 0.95f)
+    }
+
+    private fun drawHappyHearts(canvas: Canvas, t: Float) {
+        val alpha = sin(PI.toFloat() * t.coerceIn(0f, 1f)).coerceIn(0f, 1f)
+        if (alpha < 0.04f) return
+        drawHeart(canvas, 14.5f, 17f - t * 2.2f, 4.8f, 0xFFFF6E9A.toInt(), alpha)
+        drawHeart(canvas, 11f, 28f - t * 1.6f, 3.1f, 0xFFFF8FB2.toInt(), alpha * 0.92f)
+        drawHeart(canvas, 84f, 15.5f - t * 2.0f, 4.1f, 0xFFFFC05B.toInt(), alpha * 0.95f)
+        drawHeart(canvas, 90f, 27f - t * 1.4f, 2.9f, 0xFFFFE09A.toInt(), alpha * 0.9f)
+    }
+
+    private fun drawHappySparkles(canvas: Canvas, t: Float) {
+        val alpha = sin(PI.toFloat() * t.coerceIn(0f, 1f)).coerceIn(0f, 1f) * 0.9f
+        if (alpha < 0.04f) return
+        drawSparkle(canvas, 7.5f, 33f, 2.8f, 0xFFFFE682.toInt(), alpha)
+        drawSparkle(canvas, 92.5f, 43f, 2.4f, 0xFFFFE682.toInt(), alpha)
+        drawSparkle(canvas, 22f, 9f, 2.0f, 0xFFFFF1B0.toInt(), alpha * 0.9f)
+    }
+
+    private fun drawSleepZ(canvas: Canvas, t: Float, twoPi: Float) {
+        val float = sin(t * twoPi) * 0.8f
+        val centerX = 58f
+        val baseline = 31f + float
+        zPaint.color = Color.argb(235, 255, 247, 225)
+        zShadowPaint.alpha = 90
+        canvas.drawText("Z", centerX + 0.9f, baseline + 1.0f, zShadowPaint)
+        canvas.drawText("Z", centerX, baseline, zPaint)
+    }
+
+    private fun drawHeart(canvas: Canvas, cx: Float, cy: Float, s: Float, color: Int, alpha: Float) {
+        val p = Path().apply {
+            moveTo(cx, cy + s * 0.35f)
+            cubicTo(cx - s, cy - s * 0.35f, cx - s * 0.36f, cy - s * 0.95f, cx, cy - s * 0.28f)
+            cubicTo(cx + s * 0.36f, cy - s * 0.95f, cx + s, cy - s * 0.35f, cx, cy + s * 0.35f)
+            close()
+        }
+        effectPaint.color = Color.argb((alpha.coerceIn(0f, 1f) * 255f).toInt(),
+            Color.red(color), Color.green(color), Color.blue(color))
+        canvas.drawPath(p, effectPaint)
+    }
+
+    private fun drawSparkle(canvas: Canvas, x: Float, y: Float, s: Float, color: Int, alpha: Float) {
+        val p = Path().apply {
+            moveTo(x, y - s)
+            quadTo(x + s * 0.22f, y - s * 0.22f, x + s, y)
+            quadTo(x + s * 0.22f, y + s * 0.22f, x, y + s)
+            quadTo(x - s * 0.22f, y + s * 0.22f, x - s, y)
+            quadTo(x - s * 0.22f, y - s * 0.22f, x, y - s)
+            close()
+        }
+        effectPaint.color = Color.argb((alpha.coerceIn(0f, 1f) * 255f).toInt(),
+            Color.red(color), Color.green(color), Color.blue(color))
+        canvas.drawPath(p, effectPaint)
     }
 }
