@@ -292,7 +292,7 @@ internal fun ThemeKeyboardPreview(
     // 键色、字色按这个 id 去主题表里取。还没存的主题（「我的图片」调整页）表里没有，
     // 按 theme.id 取会落到全局默认色（深色是半透明白键），要传它沿用的主题。
     colorThemeId: String = theme.id,
-    /** 艺术字水印：只在本页预览时传入；默认不显示，主题选择页等旧预览保持原样。 */
+    /** 艺术字动画：只在本页预览时传入；默认不显示，主题选择页等旧预览保持原样。 */
     watermark: KeyboardWatermark = KeyboardWatermark(),
 ) {
     val bgColor = if (isDark) theme.keyboardBgDark else theme.keyboardBgLight

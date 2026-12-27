@@ -6,8 +6,17 @@ import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Shader
 import android.graphics.Typeface
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
@@ -27,6 +36,12 @@ internal const val KEYBOARD_WATERMARK_ANGLE_DEGREES = -45f
 
 /** 单个艺术字的 45° 外接方形面积占整块键盘面积的目标比例。 */
 internal const val KEYBOARD_WATERMARK_TARGET_AREA = 0.70f
+
+/** 动画在每个方向最多移动键盘宽度的 6%，四角留有余量，不会把艺术字移出键盘。 */
+internal const val KEYBOARD_WATERMARK_DRIFT_FRACTION = 0.06f
+
+/** 从左到右（四个方向的单程）用 4 秒，反向再回来，构成 8 秒的平滑往复。 */
+internal const val KEYBOARD_WATERMARK_DRIFT_DURATION_MS = 4_000
 
 /** 键盘特别宽/特别扁时最多放大到短边的 96%，宁可略小于目标面积也不把字裁掉。 */
 private const val KEYBOARD_WATERMARK_MAX_FIT = 0.96f
@@ -48,15 +63,18 @@ internal data class KeyboardWatermarkLayout(
 )
 
 /**
- * 画一层艺术字水印覆盖在键盘最上层（由 KeyboardView 放在所有按键、候选栏和面板之后绘制）；
- * 合成好的水印只在尺寸 / 文字 / 颜色 / 配色变化时重新生成，平时每帧只画一张位图，不重新排字。
+ * 画一层艺术字动画覆盖在键盘最上层（由 KeyboardView 放在所有按键、候选栏和面板之后绘制）；
+ * 合成好的艺术字只在尺寸 / 文字 / 颜色 / 配色变化时重新生成。动画只改变这张位图的
+ * 绘制位置，用一个 GPU 友好的无限过渡让它左右往返，平时不重新排字、不重建位图。
  *
  * 2026-12-26 用户反馈：只要**一个**大字、不要平铺很多个；字要大，整块 45° 外接方形约占键盘面积 70%，
  * 逆时针 45° 对齐。因此这里只画一次，字号由 [keyboardWatermarkLayout] 按面积目标计算；
  * 45° 旋转后外接框是正方形，中心对齐键盘中心。特别扁的键盘按短边 96% 封顶，避免裁字。
  * 字用所选彩色方案的渐变填充、浅色描边并带轻微投影，所有颜色都乘上用户设置的透明度；
- * 浮在按键上方后也能看得清。
+ * 浮在按键上方后也能看得清。2026-12-27 用户要求：把艺术字水印改成艺术字动画，
+ * 让它在键盘上来回循环播放；因此它不再静止，会缓慢左右往返，透明度/配色保持原样。
  */
+@Composable
 fun Modifier.keyboardWatermark(
     watermark: KeyboardWatermark,
     accentColor: Color,
@@ -64,7 +82,17 @@ fun Modifier.keyboardWatermark(
     isDark: Boolean,
 ): Modifier {
     if (!watermark.isActive) return this
-    return drawWithCache {
+    val transition = rememberInfiniteTransition(label = "keyboardWatermarkDrift")
+    val drift = transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = KEYBOARD_WATERMARK_DRIFT_DURATION_MS, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse,
+        ),
+        label = "keyboardWatermarkDriftProgress",
+    )
+    return this.clipToBounds().drawWithCache {
         val bitmap = renderKeyboardWatermarkBitmap(
             width = size.width.roundToInt(),
             height = size.height.roundToInt(),
@@ -75,8 +103,22 @@ fun Modifier.keyboardWatermark(
             isDark = isDark,
             style = watermark.style,
         )
-        onDrawBehind { if (bitmap != null) drawImage(bitmap) }
+        val travelWidth = size.width
+        onDrawBehind {
+            if (bitmap != null) {
+                drawImage(bitmap, topLeft = Offset(keyboardWatermarkTravel(drift.value, travelWidth), 0f))
+            }
+        }
     }
+}
+
+/**
+ * 把 0..1 的往复进度换成像素位移：0 在最左、0.5 在键盘中央、1 在最右。
+ * 单独抽出来方便测试，并保证动画始终留在键盘边界以内。
+ */
+internal fun keyboardWatermarkTravel(progress: Float, width: Float): Float {
+    if (width <= 0f) return 0f
+    return (progress.coerceIn(0f, 1f) * 2f - 1f) * width * KEYBOARD_WATERMARK_DRIFT_FRACTION
 }
 
 /**

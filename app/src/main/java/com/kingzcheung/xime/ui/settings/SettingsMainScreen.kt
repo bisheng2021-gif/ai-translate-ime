@@ -324,7 +324,7 @@ fun SettingsMainContent(
                     }
                     SettingsItem(
                         icon = Icons.TwoTone.Draw,
-                        title = stringResource(R.string.item_watermark_title), searchKey = "艺术字水印",
+                        title = stringResource(R.string.item_watermark_title), searchKey = "艺术字动画",
                         subtitle = stringResource(R.string.item_watermark_summary),
                         onClick = { onNavigateToRoute(SettingsRoutes.KeyboardWatermark) },
                         showArrow = true

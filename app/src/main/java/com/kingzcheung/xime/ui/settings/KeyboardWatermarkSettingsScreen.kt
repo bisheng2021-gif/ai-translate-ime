@@ -51,7 +51,7 @@ import com.kingzcheung.xime.ui.theme.resolveKeyboardPalette
 import kotlin.math.roundToInt
 
 /**
- * 「艺术字水印」：文字、开关和透明度都直接写入 SharedPreferences。
+ * 「艺术字动画」：文字、开关和透明度都直接写入 SharedPreferences。
  * 上面的缩略键盘、以及点「显示键盘」弹出的真实键盘，都通过 preferences listener 即时更新。
  */
 @Composable
@@ -69,7 +69,7 @@ fun KeyboardWatermarkSettingsContent(onBack: () -> Unit) {
     // 本地草稿只让输入框的光标跟手；每次改动立即写入设置，真实键盘与预览同步生效。
     var textDraft by remember { mutableStateOf(watermark.text) }
 
-    KeyboardSettingsScaffold("艺术字水印", onBack, preview = true) { modifier ->
+    KeyboardSettingsScaffold("艺术字动画", onBack, preview = true) { modifier ->
         val listState = rememberSettingsSearchListState()
         LazyColumn(
             state = listState,
@@ -80,7 +80,7 @@ fun KeyboardWatermarkSettingsContent(onBack: () -> Unit) {
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        text = "把喜欢的字句做成一个超大的 45° 艺术字，斜铺在键盘最上层（约占键盘七成面积）。水印浮在按键上方，不会拦截点击；透明度调低后不会影响看清按键。",
+                        text = "把喜欢的字句做成一个超大的 45° 艺术字，浮在键盘最上层（约占键盘七成面积），并在键盘上来回缓慢流动。动画不会拦截点击；透明度调低后不会影响看清按键。",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -100,7 +100,7 @@ fun KeyboardWatermarkSettingsContent(onBack: () -> Unit) {
             }
 
             item {
-                SettingsSection(title = "水印文字") {
+                SettingsSection(title = "动画文字") {
                     OutlinedTextField(
                         value = textDraft,
                         onValueChange = { raw ->
@@ -189,12 +189,12 @@ fun KeyboardWatermarkSettingsContent(onBack: () -> Unit) {
                         Spacer(Modifier.width(16.dp))
                         Column(Modifier.weight(1f)) {
                             Text(
-                                text = "显示艺术字水印",
+                                text = "播放艺术字动画",
                                 style = MaterialTheme.typography.bodyLarge,
                                 fontWeight = FontWeight.Medium,
                             )
                             Text(
-                                text = "关闭后保留文字，但不在键盘上显示",
+                                text = "关闭后保留文字，但不在键盘上播放",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )

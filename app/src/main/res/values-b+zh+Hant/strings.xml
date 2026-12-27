@@ -30,8 +30,8 @@
     <string name="section_look">外觀</string>
     <string name="item_theme_title">主題與外觀</string>
     <string name="item_theme_summary">配色、玻璃、視覺樣式、按鍵字級與角標提示</string>
-    <string name="item_watermark_title">藝術字浮水印</string>
-    <string name="item_watermark_summary">自訂文字與透明度，鋪在鍵盤背景上</string>
+    <string name="item_watermark_title">藝術字動畫</string>
+    <string name="item_watermark_summary">自訂文字與配色，在鍵盤上來回流動</string>
     <string name="status_glass_suffix">%1$s · 玻璃</string>
     <string name="item_candidates_title">候選詞</string>
     <string name="item_candidates_summary">字級、候選註解、每頁候選數</string>

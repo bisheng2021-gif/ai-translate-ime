@@ -62,11 +62,25 @@ class KeyboardWatermarkTest {
     }
 
     @Test fun watermarkPageIsSearchableAndTargetsItsOwnRoute() {
-        val entry = com.kingzcheung.xime.ui.settings.searchSettings("艺术字水印").first()
+        val entry = com.kingzcheung.xime.ui.settings.searchSettings("艺术字动画").first()
         assertEquals(com.kingzcheung.xime.ui.settings.SettingsRoutes.KeyboardWatermark, entry.target)
+        val oldKeyword = com.kingzcheung.xime.ui.settings.searchSettings("艺术字水印").first()
+        assertEquals(com.kingzcheung.xime.ui.settings.SettingsRoutes.KeyboardWatermark, oldKeyword.target)
         assertTrue(com.kingzcheung.xime.ui.settings.searchSettings("水印 透明度").any {
             it.target == com.kingzcheung.xime.ui.settings.SettingsRoutes.KeyboardWatermark
         })
+    }
+
+    @Test fun artisticTextTravelsBackAndForthWithoutLeavingTheKeyboard() {
+        assertEquals(-60f, com.kingzcheung.xime.ui.theme.keyboardWatermarkTravel(0f, 1000f), 0.01f)
+        assertEquals(0f, com.kingzcheung.xime.ui.theme.keyboardWatermarkTravel(0.5f, 1000f), 0.01f)
+        assertEquals(60f, com.kingzcheung.xime.ui.theme.keyboardWatermarkTravel(1f, 1000f), 0.01f)
+        assertEquals(0f, com.kingzcheung.xime.ui.theme.keyboardWatermarkTravel(0.5f, 0f), 0.01f)
+        assertEquals(4_000, com.kingzcheung.xime.ui.theme.KEYBOARD_WATERMARK_DRIFT_DURATION_MS)
+        for (i in 0..100) {
+            val px = com.kingzcheung.xime.ui.theme.keyboardWatermarkTravel(i / 100f, 1000f)
+            assertTrue(kotlin.math.abs(px) <= 60.01f)
+        }
     }
 
     @Test fun styleRoundTripsAndUnknownValueFallsBackToTheme() {
